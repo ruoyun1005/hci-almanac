@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-22",
+  "kind": "classic",
+  "topic": "human-ai",
+  "title": "Guidelines for Human-AI Interaction",
+  "authors": [
+    "Saleema Amershi",
+    "Dan Weld",
+    "Mihaela Vorvoreanu",
+    "Adam Fourney",
+    "Besmira Nushi",
+    "Penny Collisson",
+    "Jina Suh",
+    "Shamsi Iqbal",
+    "Paul Bennett",
+    "Kori Inkpen",
+    "Jaime Teevan",
+    "Ruth Kikin-Gil",
+    "Eric Horvitz"
+  ],
+  "year": 2019,
+  "published": null,
+  "venue": "CHI",
+  "url": "https://doi.org/10.1145/3290605.3300233",
+  "pdf": "https://www.microsoft.com/en-us/research/wp-content/uploads/2019/01/Guidelines-for-Human-AI-Interaction-camera-ready.pdf",
+  "doi": "10.1145/3290605.3300233",
+  "abstract": null
+}

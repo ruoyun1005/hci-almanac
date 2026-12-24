@@ -1,0 +1,534 @@
+"""每日流程。唯一的額外套件是 pypdf（讀 PDF 全文用，沒裝也能跑）。
+
+python scripts/daily.py run       選一篇論文、寫導讀、更新 wiki（週日加做健檢）
+python scripts/daily.py notify    把今天的論文推播到手機（ntfy）
+python scripts/daily.py reindex   重建 wiki/index.md
+python scripts/daily.py lint      健檢 wiki
+
+環境變數：LLM_API_KEY（寫導讀）、NTFY_TOPIC（推播）、S2_API_KEY（選用）
+"""
+import datetime as dt
+import io
+import json
+import os
+import random
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from zoneinfo import ZoneInfo
+
+from wikilib import RAW, ROOT, WIKI, links, pages, raw_papers, read_page, write_page
+
+CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+TODAY = dt.datetime.now(ZoneInfo(CFG["timezone"])).date()
+VENUE_FULL = {  # Semantic Scholar 使用的會議全名
+    "CHI": "International Conference on Human Factors in Computing Systems",
+    "UIST": "ACM Symposium on User Interface Software and Technology",
+}
+MAX_CONCEPTS = 4
+MAX_LINKS = 3
+MAX_TEXT = 120_000  # 送給 LLM 的全文字數上限
+RELATIONS = ("延伸", "對照", "互補", "方法相近", "應用")
+
+
+# ---------- 網路 ----------
+
+def http(url, body=None, headers=None, tries=5, timeout=60, binary=False):
+    headers = {"User-Agent": "hci-daily (personal reading site)", **(headers or {})}
+    data = None
+    if body is not None:
+        data = json.dumps(body, ensure_ascii=False).encode()
+        headers["Content-Type"] = "application/json"
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, data=data, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                raw = r.read()
+                return raw if binary else raw.decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or i == tries - 1:
+                raise RuntimeError(f"HTTP {e.code}：{e.read()[:300].decode('utf-8', 'replace')}") from None
+        except (urllib.error.URLError, TimeoutError) as e:
+            if i == tries - 1:
+                raise RuntimeError(f"連線失敗：{e}") from None
+        time.sleep(5 * 2 ** i)
+
+
+# ---------- 選文 ----------
+
+def squash(s):
+    return re.sub(r"\s+", " ", s or "").strip()
+
+
+def title_key(title):
+    return re.sub(r"[^a-z0-9]", "", title.lower())
+
+
+def find_venue(*texts):
+    """從作者備註或期刊欄位認出會議；投稿中、延伸摘要、工作坊不算。"""
+    text = " ".join(t for t in texts if t)
+    if re.search(r"submitted|under review|workshop|extended abstract|\bEA\b", text, re.I):
+        return None
+    m = re.search(r"\b(" + "|".join(CFG["venues"]) + r")\b", text)
+    return m.group(1) if m else None
+
+
+def parse_arxiv(xml):
+    a, x = "{http://www.w3.org/2005/Atom}", "{http://arxiv.org/schemas/atom}"
+    out = []
+    for e in ET.fromstring(xml).iter(a + "entry"):
+        arxiv_id = re.sub(r"v\d+$", "", e.findtext(a + "id", "").split("/abs/")[-1])
+        published = e.findtext(a + "published", "")[:10]
+        if not arxiv_id or not published:
+            continue
+        out.append({
+            "title": squash(e.findtext(a + "title")),
+            "authors": [squash(n.findtext(a + "name")) for n in e.iter(a + "author")],
+            "year": int(published[:4]),
+            "published": published,
+            "venue": find_venue(e.findtext(x + "comment"), e.findtext(x + "journal_ref")),
+            "url": f"https://arxiv.org/abs/{arxiv_id}",
+            "pdf": f"https://arxiv.org/pdf/{arxiv_id}",
+            "doi": e.findtext(x + "doi"),
+            "abstract": squash(e.findtext(a + "summary")),
+        })
+    return out
+
+
+def find_new(topic, seen):
+    """先找標明 CHI/UIST 的新論文；沒有才放寬到所有 cs.HC 新論文。"""
+    terms = " OR ".join(f'abs:"{t}"' for t in topic["terms"]) if topic else ""
+    venues = " OR ".join(f"{f}:{v}" for v in CFG["venues"] for f in ("co", "jr"))
+    oldest = (TODAY - dt.timedelta(days=CFG["new_within_days"])).isoformat()
+    for need_venue in (True, False):
+        query = "cat:cs.HC" + (f" AND ({terms})" if terms else "") + (f" AND ({venues})" if need_venue else "")
+        url = "https://export.arxiv.org/api/query?" + urllib.parse.urlencode({
+            "search_query": query, "sortBy": "submittedDate", "sortOrder": "descending", "max_results": 100})
+        for p in parse_arxiv(http(url)):
+            if p["published"] >= oldest and title_key(p["title"]) not in seen and (p["venue"] or not need_venue):
+                return p
+        time.sleep(3)  # arXiv 要求連續查詢至少間隔 3 秒
+    return None
+
+
+def find_classic(topic, seen):
+    """CHI/UIST 被引用最多、還沒讀過的前幾篇裡挑一篇。"""
+    terms = topic["terms"] if topic else [t for x in CFG["topics"] for t in x["terms"]]
+    url = "https://api.semanticscholar.org/graph/v1/paper/search/bulk?" + urllib.parse.urlencode({
+        "query": " | ".join(f'"{t}"' for t in terms),
+        "venue": ",".join(VENUE_FULL[v] for v in CFG["venues"]),
+        "year": f"-{TODAY.year - CFG['classic_min_age_years']}",
+        "sort": "citationCount:desc",
+        "fields": "title,authors,year,venue,abstract,citationCount,externalIds,url,openAccessPdf"})
+    key = os.environ.get("S2_API_KEY")
+    rows = json.loads(http(url, headers={"x-api-key": key} if key else None)).get("data") or []
+    pool = [r for r in rows if r.get("abstract") and r.get("title") and title_key(r["title"]) not in seen]
+
+    def readable(r):  # 能取得全文的優先；ACM 官網不開放程式讀取
+        pdf = (r.get("openAccessPdf") or {}).get("url") or ""
+        return bool((r.get("externalIds") or {}).get("ArXiv")) or (pdf.startswith("https://") and "acm.org" not in pdf)
+    pool = sorted(pool, key=lambda r: not readable(r))[:CFG["classic_pool"]]  # 同組內仍照引用數排
+    if any(map(readable, pool)):
+        pool = list(filter(readable, pool))
+    if not pool:
+        return None
+    r = random.Random(TODAY.isoformat()).choice(pool)
+    doi = (r.get("externalIds") or {}).get("DOI")
+    short = {v: k for k, v in VENUE_FULL.items()}
+    arxiv = (r.get("externalIds") or {}).get("ArXiv")
+    pdf = f"https://arxiv.org/pdf/{arxiv}" if arxiv else (r.get("openAccessPdf") or {}).get("url") or None
+    return {
+        "title": squash(r["title"]),
+        "authors": [a["name"] for a in r.get("authors") or []],
+        "year": r.get("year"),
+        "published": None,
+        "venue": short.get(r.get("venue"), r.get("venue")),
+        "url": f"https://doi.org/{doi}" if doi else r["url"],
+        "pdf": pdf if pdf and pdf.startswith("https://") else None,
+        "doi": doi,
+        "abstract": squash(r["abstract"]),
+        "citations": r.get("citationCount"),
+    }
+
+
+def pick():
+    """今天還沒選就選一篇。新論文和經典輪流，兩個主題每兩天換一次。"""
+    papers = raw_papers()
+    if any(p["date"] == TODAY.isoformat() for p in papers):
+        print("今天已經選過了")
+        return False
+    seen = {title_key(p["title"]) for p in papers}
+    kind = "classic" if papers and papers[-1]["kind"] == "new" else "new"
+    topics = CFG["topics"]
+    first = len(papers) // 2 % len(topics)
+    order = topics[first:] + topics[:first] + [None]  # None：兩個主題都找不到時放寬到全領域
+    finders = {"new": find_new, "classic": find_classic}
+    other = "new" if kind == "classic" else "classic"
+    for k in (kind, other):
+        for topic in order:
+            try:
+                paper = finders[k](topic, seen)
+            except (RuntimeError, ET.ParseError, json.JSONDecodeError) as e:
+                print(f"::warning::{k} 來源失敗，改試另一個來源：{e}")
+                break
+            if paper:
+                slug = re.sub(r"[^a-z0-9]+", "-", paper["title"].lower())[:50].strip("-") or "paper"
+                record = {"date": TODAY.isoformat(), "kind": k, "topic": topic["id"] if topic else "hci", **paper}
+                RAW.mkdir(parents=True, exist_ok=True)
+                (RAW / f"{TODAY}-{slug}.json").write_text(
+                    json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                print(f"今天的論文：{paper['title']}")
+                return True
+    raise SystemExit("兩個來源都找不到論文。通常是來源暫時限流，稍後重跑即可。")
+
+
+# ---------- LLM ----------
+
+def ask(prompt):
+    """呼叫 OpenAI 相容的 API，取回 JSON 物件。"""
+    base = CFG["llm"]["base_url"].rstrip("/")
+    schema = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    messages = [
+        {"role": "system", "content": schema + "\n\n只輸出一個 JSON 物件，不要加任何說明或程式碼框。"},
+        {"role": "user", "content": prompt}]
+    for _ in range(2):  # 偶爾會回傳壞掉的 JSON，再要一次
+        reply = json.loads(http(base + "/chat/completions",
+                                {"model": CFG["llm"]["model"], "messages": messages},
+                                {"Authorization": f"Bearer {os.environ['LLM_API_KEY']}"}, timeout=300))
+        text = reply["choices"][0]["message"]["content"] or ""
+        try:
+            result = json.loads(text[text.index("{"):text.rindex("}") + 1])
+            if isinstance(result, dict):
+                return result
+        except ValueError:
+            pass
+    raise RuntimeError("LLM 沒有回傳可用的 JSON")
+
+
+class PageText(HTMLParser):
+    """從 arXiv 的 HTML 版論文取出內文，略過選單、程式碼與參考文獻。"""
+    SKIP = {"script", "style", "nav", "header", "footer", "math", "svg", "button"}
+    BLOCK = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "figcaption", "section", "div"}
+    VOID = {"br", "img", "hr", "input", "meta", "link", "source", "wbr", "col"}
+
+    def __init__(self):
+        super().__init__()
+        self.out, self.stack, self.muted = [], [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.VOID:
+            return
+        attrs = dict(attrs)
+        if tag == "math" and not self.muted:
+            self.out.append(f" {attrs.get('alttext') or ''} ")
+        skip = tag in self.SKIP or "ltx_bibliography" in (attrs.get("class") or "")
+        self.stack.append((tag, skip))
+        self.muted += skip
+        if tag in self.BLOCK:
+            self.out.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag not in [t for t, _ in self.stack]:
+            return
+        while self.stack:
+            t, skip = self.stack.pop()
+            self.muted -= skip
+            if t == tag:
+                break
+
+    def handle_data(self, data):
+        if not self.muted:
+            self.out.append(data)
+
+
+def tidy(text):
+    text = re.sub(r"[^\S\n]+", " ", text)
+    return re.sub(r"\s*\n\s*", "\n", text).strip()
+
+
+def full_text(paper):
+    """盡力取得全文；拿不到就回傳 None，導讀改以摘要為準。全文只在執行時使用，不存進 repo。"""
+    pdf = paper.get("pdf") or ""
+    m = re.match(r"https://arxiv\.org/pdf/(.+)", pdf)
+    if m:
+        try:
+            parser = PageText()
+            parser.feed(http(f"https://arxiv.org/html/{m.group(1)}", tries=2))
+            text = tidy("".join(parser.out))
+            if len(text) > 8000:
+                return text[:MAX_TEXT]
+        except RuntimeError as e:
+            print(f"沒有 HTML 版，改讀 PDF：{e}")
+    if pdf:
+        try:
+            from pypdf import PdfReader
+            pages_ = PdfReader(io.BytesIO(http(pdf, tries=2, binary=True))).pages
+            text = tidy("\n".join(p.extract_text() or "" for p in pages_))
+            cut = max(text.rfind("\nReferences"), text.rfind("\nREFERENCES"))
+            text = text[:cut] if cut > len(text) // 2 else text
+            if len(text) > 8000:
+                return text[:MAX_TEXT]
+        except Exception as e:  # PDF 壞法很多種，任何一種都退回摘要
+            print(f"PDF 讀取失敗，改用摘要：{e}")
+    return None
+
+
+SECTIONS = (("摘要", "summary"), ("研究背景與問題", "background"), ("研究方法", "method"),
+            ("研究結果", "results"), ("討論與限制", "discussion"), ("對設計實務的意涵", "implications"))
+FIELDS = ("title_zh", "question", "contribution") + tuple(f for _, f in SECTIONS)
+
+
+def ingest(paper):
+    """寫論文導讀、更新概念頁、串接先前的論文。全部成功才寫檔。"""
+    concepts, notes = pages("concepts"), pages("papers")
+    known = "\n".join(f"- {s}：{m.get('title')}，{m.get('summary')}" for s, (m, _) in concepts.items()) or "（還沒有）"
+    earlier = {p["key"]: p for p in raw_papers() if p["date"] < paper["date"] and p["key"] in notes}
+    shelf = "\n".join(
+        f"- {k}：{notes[k][0].get('title_zh')}。{notes[k][0].get('contribution')}（{'、'.join(notes[k][0].get('concepts', []))}）"
+        for k in earlier) or "（還沒有）"
+    text = full_text(paper)
+    basis = "全文" if text else "摘要"
+    source = json.dumps({k: paper.get(k) for k in ("title", "authors", "year", "venue", "abstract")}, ensure_ascii=False)
+    length = ("以下六節合計 1800 到 2500 字。方法與結果要寫出樣本數、條件、測量方式與具體數據。" if text else
+              "你只讀得到摘要，六節合計不超過 700 字。摘要沒說的方法、樣本數與數據，直接寫「摘要未說明」。")
+    note = ask(f"""收錄第一步：為這篇論文撰寫導讀。{length}
+
+<論文資料>
+{source}
+</論文資料>
+
+<論文全文>
+{text or "（無法取得）"}
+</論文全文>
+
+現有概念：
+{known}
+
+先前收錄的論文：
+{shelf}
+
+輸出 JSON：
+{{
+ "title_zh": "中文標題",
+ "question": "研究問題，一句，60 字內",
+ "contribution": "主要貢獻，一到兩句，90 字內，含最關鍵的結果",
+ "summary": "", "background": "", "method": "", "results": "", "discussion": "", "implications": "",
+ "terms": [{{"zh": "術語", "en": "英文", "definition": "一句定義"}}],
+ "concepts": [{{"slug": "現有 slug 或新 slug", "title": "中文名", "title_en": "英文名"}}],
+ "candidates": ["可能有實質關聯的先前論文代號，最多 {MAX_LINKS} 個，沒有就給空陣列"]
+}}
+六節的值是 markdown，可用段落與清單，不要加標題。""")
+
+    missing = [f for f in FIELDS if not isinstance(note.get(f), str) or not note[f].strip()]
+    picked = []
+    for c in note.get("concepts") or []:
+        slug = str(c.get("slug", "")).removeprefix("concepts/")
+        if re.fullmatch(r"[a-z0-9][a-z0-9-]{1,60}", slug) and slug not in [p["slug"] for p in picked]:
+            picked.append({**c, "slug": slug})
+    picked = picked[:MAX_CONCEPTS]
+    if missing or not picked:
+        raise RuntimeError(f"導讀缺少欄位：{missing or 'concepts'}")
+    # 內文的 ## 會打亂頁面結構，降成粗體
+    note.update({f: re.sub(r"^#+\s*(.+)$", r"**\1**", note[f].strip(), flags=re.M) for f in FIELDS})
+    draft = json.dumps({f: note[f] for f in FIELDS}, ensure_ascii=False)
+
+    writes = update_concepts(paper, draft, picked, concepts)
+    candidates = [k for k in dict.fromkeys(str(c).removeprefix("papers/") for c in note.get("candidates") or []) if k in earlier]
+    related, ideas = connect(paper, draft, candidates[:MAX_LINKS], earlier, notes)
+
+    parts = [f"## {h}\n\n{note[f]}" for h, f in SECTIONS]
+    parts.append("## 與先前論文的串接\n\n" + ("\n\n".join(
+        f"**{r['relation']}** [[papers/{r['paper']}]]\n\n{r['point']}" for r in related) or "目前收錄的論文中，沒有與本篇有實質關聯者。"))
+    if ideas:
+        parts.append("## 研究發想\n\n" + "\n\n".join(
+            f"### {i['title']}\n\n- **問題**：{i['question']}\n- **可行做法**：{i['approach']}\n- **待釐清**：{i['risk']}\n"
+            f"- **依據**：" + "、".join(f"[[papers/{k}]]" for k in i["papers"]) for i in ideas))
+    terms = [t for t in note.get("terms") or [] if isinstance(t, dict) and t.get("zh") and t.get("definition")]
+    if terms:
+        parts.append("## 關鍵術語\n\n" + "\n".join(
+            f"- **{squash(t['zh'])}**（{squash(t.get('en'))}）：{squash(t['definition'])}" for t in terms[:6]))
+
+    for w in writes:
+        write_page(*w)
+    write_page(WIKI / "papers" / f"{paper['key']}.md",
+               {**{f: note[f] for f in ("title_zh", "question", "contribution")}, "basis": basis,
+                "concepts": [c["slug"] for c in picked],
+                "related": [{"paper": r["paper"], "relation": r["relation"]} for r in related],
+                "ideas": [{k: i[k] for k in ("title", "question", "papers")} for i in ideas]},
+               "\n\n".join(parts))
+    log("收錄", f"{paper['title']}（依據{basis}，{len(picked)} 個概念，串接 {len(related)} 篇）")
+
+
+def update_concepts(paper, draft, picked, concepts):
+    """回傳要寫入的概念頁，不直接寫檔。"""
+    current = [{**c, "existing_body": concepts.get(c["slug"], ({}, ""))[1] or None} for c in picked]
+    me = f"papers/{paper['key']}"
+    update = ask(f"""收錄第二步：把新論文整合進概念頁。這篇論文的連結是 [[{me}]]。
+
+<導讀>
+{draft}
+</導讀>
+
+<要更新的概念頁>
+{json.dumps(current, ensure_ascii=False)}
+</要更新的概念頁>
+
+已有內容的頁面要改寫整合，保留舊有論文的說法與連結；existing_body 是 null 的就新建。
+只能連到這些概念：{", ".join(sorted(set(concepts) | {c['slug'] for c in picked}))}
+
+輸出 JSON：{{"pages": [{{"slug": "", "title": "", "title_en": "", "summary": "一句話", "body": "照規則四個小節的 markdown，不含 frontmatter"}}]}}""")
+    new_pages = {p.get("slug"): p for p in update.get("pages") or [] if isinstance(p, dict)}
+    writes = []
+    for c in picked:
+        page = new_pages.get(c["slug"])
+        old_meta, old_body = concepts.get(c["slug"], ({}, ""))
+        if not page or not str(page.get("body", "")).strip():
+            raise RuntimeError(f"概念頁 {c['slug']} 沒有內容")
+        body = page["body"].strip()
+        # 防止改寫時弄丟來源：漏掉的論文連結補回去
+        lost = sorted(({t for t in links(old_body) if t.startswith("papers/")} | {me}) - links(body))
+        if lost:
+            body += "\n\n## 其他來源\n\n" + "\n".join(f"- [[{t}]]" for t in lost)
+        meta = {k: page.get(k) or old_meta.get(k) or c.get(k) or c["slug"] for k in ("title", "title_en", "summary")}
+        writes.append((WIKI / "concepts" / f"{c['slug']}.md", {**meta, "updated": TODAY.isoformat()}, body))
+    return writes
+
+
+def connect(paper, draft, candidates, earlier, notes):
+    """重讀候選論文的完整導讀，寫出關聯與研究發想。回傳 (related, ideas)。"""
+    if not candidates:
+        return [], []
+    olds = "\n\n".join(f"### {k}\n{earlier[k]['title']}\n{notes[k][1]}" for k in candidates)
+    r = ask(f"""收錄第三步：把今天的論文與先前的論文串接起來。今天這篇的代號是 {paper['key']}。
+
+<今天的導讀>
+{draft}
+</今天的導讀>
+
+<先前論文的導讀>
+{olds}
+</先前論文的導讀>
+
+輸出 JSON：
+{{
+ "links": [{{"paper": "先前論文的代號", "relation": "{'／'.join(RELATIONS)} 擇一", "point": "120 到 220 字：具體說明哪個發現、方法或主張彼此相關，以及兩篇合讀能看出什麼單讀看不出的事"}}],
+ "ideas": [{{"title": "發想名稱", "question": "可研究的問題", "approach": "可行做法，含比較條件與測量方式", "risk": "最需要先釐清的假設或困難", "papers": ["依據的論文代號，至少兩篇"]}}]
+}}
+沒有實質關聯的論文不要列。發想最多 2 個，沒有值得做的就給空陣列。""")
+    allowed = {*candidates, paper["key"]}
+    related = [{"paper": x["paper"], "relation": x["relation"], "point": squash(x["point"])}
+               for x in r.get("links") or []
+               if isinstance(x, dict) and x.get("paper") in candidates and x.get("relation") in RELATIONS and x.get("point")]
+    ideas = []
+    for i in r.get("ideas") or []:
+        if isinstance(i, dict) and all(isinstance(i.get(k), str) and i[k].strip() for k in ("title", "question", "approach", "risk")):
+            refs = [k for k in dict.fromkeys(i.get("papers") or []) if k in allowed]
+            if len(refs) >= 2:
+                ideas.append({**{k: squash(i[k]) for k in ("title", "question", "approach", "risk")}, "papers": refs})
+    return related, ideas[:2]
+
+
+# ---------- wiki 維護 ----------
+
+def log(action, title):
+    f = WIKI / "log.md"
+    old = f.read_text(encoding="utf-8") if f.exists() else "# 紀錄\n"
+    f.write_text(f"{old.rstrip()}\n\n## [{TODAY}] {action} | {title}\n", encoding="utf-8")
+
+
+def reindex():
+    notes = pages("papers")
+    lines = ["# 目錄", "", "由程式產生，請勿手改。", "", "## 概念", ""]
+    for slug, (m, _) in pages("concepts").items():
+        lines.append(f"- [[concepts/{slug}|{m.get('title', slug)}]]：{m.get('summary', '')}")
+    lines += ["", "## 論文", ""]
+    for p in reversed(raw_papers()):
+        m = notes.get(p["key"], ({}, ""))[0]
+        lines.append(f"- {p['date']} [[papers/{p['key']}|{p['title']}]]：{m.get('contribution', '（還沒有導讀）')}")
+    (WIKI / "index.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def lint():
+    papers, concepts = pages("papers"), pages("concepts")
+    exists = {f"papers/{k}" for k in papers} | {f"concepts/{k}" for k in concepts}
+    exists |= {f"papers/{p['key']}" for p in raw_papers()}
+    broken, linked = [], set()
+    for kind, group in (("papers", papers), ("concepts", concepts)):
+        for slug, (meta, body) in group.items():
+            out = links(body) | {f"concepts/{c}" for c in meta.get("concepts", [])}
+            linked |= out - {f"{kind}/{slug}"}
+            broken += [f"- {kind}/{slug} 連到不存在的 {t}" for t in sorted(out - exists)]
+    orphans = [f"- [[concepts/{c}]]" for c in concepts if f"concepts/{c}" not in linked]
+    pending = [f"- {p['title']}" for p in raw_papers() if p["key"] not in papers]
+    out = [f"# 健檢（{TODAY}）"]
+    for title, items in (("失效連結", broken), ("沒有人連到的概念", orphans), ("還沒有導讀的論文", pending)):
+        out += [f"## {title}", "\n".join(items) or "沒有。"]
+    if os.environ.get("LLM_API_KEY") and concepts:
+        dump = "\n\n".join(f"### concepts/{s}（{m.get('title')}）\n{b}" for s, (m, b) in concepts.items())
+        try:
+            r = ask(f"""健檢這個 wiki 的概念頁，只指出問題，不改頁面。
+
+<概念頁>
+{dump}
+</概念頁>
+
+輸出 JSON，每個值都是字串陣列，沒有就給空陣列：
+{{"contradictions": ["互相矛盾或說太滿的地方"], "merge": ["應該合併或拆開的概念"], "next": ["接下來值得找的論文方向或問題，最多 5 個"]}}""")
+            for title, k in (("矛盾或說太滿", "contradictions"), ("建議合併或拆開", "merge"), ("接下來可以讀什麼", "next")):
+                out += [f"## {title}", "\n".join(f"- {squash(str(i))}" for i in r.get(k) or []) or "沒有。"]
+        except (RuntimeError, KeyError, ValueError) as e:
+            print(f"::warning::LLM 健檢失敗：{e}")
+    (WIKI / "lint.md").write_text("\n\n".join(out) + "\n", encoding="utf-8")
+    log("健檢", f"失效連結 {len(broken)}、孤立概念 {len(orphans)}")
+
+
+# ---------- 指令 ----------
+
+def run():
+    picked = pick()
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"picked={str(picked).lower()}\n")
+    if os.environ.get("LLM_API_KEY"):
+        done = pages("papers")
+        # 最新的優先，順便補之前失敗或沒設金鑰時漏掉的，一次最多 3 篇
+        for p in [p for p in reversed(raw_papers()) if p["key"] not in done][:3]:
+            try:
+                ingest(p)
+            except (RuntimeError, KeyError, ValueError, TypeError, AttributeError) as e:
+                print(f"::warning::「{p['title']}」導讀失敗，明天會再試：{e}")
+    else:
+        print("::warning::沒有設定 LLM_API_KEY，今天只有論文資料和英文摘要")
+    if picked and TODAY.weekday() == 6:
+        lint()
+    reindex()
+
+
+def notify():
+    topic = os.environ.get("NTFY_TOPIC")
+    today = [p for p in raw_papers() if p["date"] == TODAY.isoformat()]
+    if not topic or not today:
+        print("沒有設定 NTFY_TOPIC 或今天沒有論文，略過推播")
+        return
+    p = today[-1]
+    f = WIKI / "papers" / f"{p['key']}.md"
+    note = read_page(f)[0] if f.exists() else {}
+    msg = {"topic": topic, "title": note.get("title_zh") or p["title"], "message": note.get("contribution") or p["title"]}
+    if note.get("related"):
+        msg["message"] += f"\n與 {len(note['related'])} 篇先前論文相關"
+    if os.environ.get("SITE_URL"):
+        msg["click"] = f"{os.environ['SITE_URL'].rstrip('/')}/#/{p['date']}"
+    http("https://ntfy.sh/", msg)
+    print("已推播")
+
+
+if __name__ == "__main__":
+    commands = {"run": run, "notify": notify, "reindex": reindex, "lint": lint}
+    if len(sys.argv) != 2 or sys.argv[1] not in commands:
+        raise SystemExit(__doc__)
+    commands[sys.argv[1]]()

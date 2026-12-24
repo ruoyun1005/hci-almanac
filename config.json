@@ -1,0 +1,23 @@
+{
+  "timezone": "Asia/Taipei",
+  "venues": ["CHI", "UIST"],
+  "topics": [
+    {
+      "id": "immersive",
+      "label": "沉浸式與互動體驗",
+      "terms": ["virtual reality", "augmented reality", "mixed reality", "extended reality", "haptics", "tangible", "spatial interaction", "interactive installation"]
+    },
+    {
+      "id": "human-ai",
+      "label": "人與 AI 互動",
+      "terms": ["human-AI", "conversational agent", "generative AI", "large language model", "mixed-initiative", "intelligent user interface", "AI assistant"]
+    }
+  ],
+  "new_within_days": 365,
+  "classic_min_age_years": 3,
+  "classic_pool": 12,
+  "llm": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "model": "gemini-3.8-flash"
+  }
+}

@@ -1,0 +1,68 @@
+# 每日一篇 HCI
+
+每天早上 7:17（台灣時間）自動選一篇 HCI 論文，讀全文寫成約 5 分鐘的繁中導讀，與先前論文串接，整理進 LLM wiki，再更新網站並推播到手機。
+
+- 新論文來自 arXiv，優先選標明 CHI 或 UIST 的；經典來自 Semantic Scholar，限定 CHI 與 UIST，從引用數最高的幾篇裡挑。兩種輪流。
+- 主題在「沉浸式與互動體驗」和「人與 AI 互動」之間輪流，都找不到時才放寬。
+- 有全文（arXiv 或公開 PDF）就讀全文，沒有才退回摘要，頁面會標明依據。
+- 不需要伺服器。
+
+## 設定
+
+1. **建立 repo**：在 GitHub 新增一個 Public repo（免費方案的 Pages 只支援公開 repo），不要勾選自動建立 README。
+
+2. **開啟 Pages**：repo 的 Settings → Pages → Source 選「GitHub Actions」。
+
+3. **上傳檔案**：在這個資料夾裡執行（網址換成你的）：
+
+   ```
+   git init -b main
+   git add .
+   git commit -m "開始每日一篇 HCI"
+   git remote add origin https://github.com/你的帳號/repo名稱.git
+   git push -u origin main
+   ```
+
+4. **加上金鑰**：Settings → Secrets and variables → Actions → New repository secret。
+
+   | 名稱 | 用途 | 去哪裡拿 |
+   |---|---|---|
+   | `LLM_API_KEY` | 寫導讀、維護 wiki | [Google AI Studio](https://aistudio.google.com/apikey) 建立 Gemini API key |
+   | `NTFY_TOPIC` | 手機推播 | 自己取一個難猜的名稱，例如 `hci-` 加一串亂碼 |
+   | `S2_API_KEY` | 選用。經典論文常抓不到時再加 | [Semantic Scholar API](https://www.semanticscholar.org/product/api) |
+
+   金鑰只放在 Secrets，不要寫進任何檔案。
+
+5. **手機收推播**：安裝 [ntfy](https://ntfy.sh)，訂閱跟 `NTFY_TOPIC` 相同的名稱。
+
+6. **測試**：Actions → 每日論文 → Run workflow。跑完會收到推播，點開就是網站。
+
+沒設 `LLM_API_KEY` 也能運作，只是當天顯示英文摘要；之後補上金鑰，漏掉的導讀會自動補寫，每次最多 3 篇。
+
+## 用 LLM wiki
+
+在這個資料夾打開 Claude Code 或其他 AI 程式工具，它會讀 `AGENTS.md` 的規則。可以直接說：
+
+- 「根據 wiki，主動式 AI 有哪些設計原則？」
+- 「把這篇 PDF 收錄進 wiki」
+- 「健檢 wiki，合併重複的概念」
+
+開始前先 `git pull` 拿到最新內容，改完再 push，網站就會更新。`wiki/` 也可以直接用 Obsidian 開啟。
+
+## 想改的時候
+
+| 想改什麼 | 改哪裡 |
+|---|---|
+| 主題、關鍵字、AI 模型 | `config.json` |
+| 導讀語氣、章節、串接標準 | `AGENTS.md` |
+| 推播時間 | `.github/workflows/daily.yml` 的 `cron`（UTC，台灣時間減 8 小時） |
+| 網站外觀 | `site/style.css` |
+
+本機預覽：`python3 scripts/build.py && python3 -m http.server -d _site`，再開 http://localhost:8000
+
+## 已知限制
+
+- 導讀與串接由 AI 撰寫，可能有誤。引用前請核對原文。
+- 較舊的 CHI／UIST 論文常沒有公開全文，因此經典論文優先挑讀得到全文的。
+- GitHub 的排程在尖峰時段可能延遲。
+- 網站和 repo 都是公開的，不要把私人筆記放進來。

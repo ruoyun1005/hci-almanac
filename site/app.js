@@ -1,0 +1,329 @@
+const main = document.querySelector("#main");
+const TONES = ["sun", "", "", "", "", "", "sat"];
+let data, papers, concepts, shown, monthShown;
+
+/* ---------- 小工具 ---------- */
+
+// 論文與 LLM 的文字都不可信，插進 HTML 前一律先跳脫
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const safeUrl = (u) => (/^https:\/\//.test(u || "") ? esc(u) : "#/");
+const parse = (iso) => new Date(`${iso}T00:00:00`);
+const tone = (iso) => TONES[parse(iso).getDay()];
+const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
+const titleOf = (p) => p.note?.title_zh || p.title;
+
+// 中文標題在詞與詞之間才換行
+function phrase(s) {
+  if (!Intl.Segmenter) return esc(s);
+  return [...new Intl.Segmenter("zh-Hant", { granularity: "word" }).segment(s)]
+    .map((w, i) => (i && !/^[\s\p{P}]/u.test(w.segment) ? "<wbr>" : "") + esc(w.segment)).join("");
+}
+
+function lunar(d) {
+  try {
+    const parts = new Intl.DateTimeFormat("zh-TW-u-ca-chinese-nu-latn", { month: "long", day: "numeric" }).formatToParts(d);
+    const month = parts.find((p) => p.type === "month").value;
+    const n = parseInt(parts.find((p) => p.type === "day").value, 10);
+    const digit = "十一二三四五六七八九"[n % 10];
+    const day = n === 10 ? "初十" : n === 20 ? "二十" : n === 30 ? "三十" : ["初", "十", "廿"][Math.floor(n / 10)] + digit;
+    return Number.isNaN(n) ? "" : `農曆${month}${day}`;
+  } catch { return ""; }
+}
+
+function linkTo(target, label) {
+  const [kind, slug] = target.split("/");
+  if (kind === "papers") {
+    const p = papers.find((x) => x.key === slug);
+    if (p) return `<a href="#/${p.date}">${esc(label || titleOf(p))}</a>`;
+  } else {
+    const c = concepts.find((x) => x.slug === slug);
+    if (c) return `<a href="#/concepts/${slug}">${esc(label || c.title)}</a>`;
+  }
+  return esc(label || slug);
+}
+
+const inline = (s) => esc(s)
+  .replace(/\[\[([a-z]+\/[\w.-]+)(?:\|([^\]]+))?\]\]/g, (_, t, l) => linkTo(t, l && l.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n))))
+  .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noopener">$1</a>')
+  .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+  .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+// wiki 用到的 markdown 只有標題、清單和段落
+function markdown(src) {
+  let html = "", list = false;
+  for (const raw of (src || "").split("\n")) {
+    const line = raw.trim();
+    const item = line.match(/^(?:[-*]|\d+\.)\s+(.*)/);
+    if (!item && list) { html += "</ul>"; list = false; }
+    if (!line) continue;
+    const head = line.match(/^(#{1,4})\s+(.*)/);
+    if (item) {
+      if (!list) { html += "<ul>"; list = true; }
+      html += `<li>${inline(item[1])}</li>`;
+    } else if (head) {
+      const level = Math.min(head[1].length, 3);
+      html += `<h${level}>${inline(head[2])}</h${level}>`;
+    } else html += `<p>${inline(line)}</p>`;
+  }
+  return html + (list ? "</ul>" : "");
+}
+
+/* ---------- 今日論文 ---------- */
+
+const paperOf = (key) => papers.find((p) => p.key === key);
+const meta = (p) => esc([p.venue, p.year].filter(Boolean).join(" "));
+const fact = (k, v) => (v ? `<dt>${k}</dt><dd>${v}</dd>` : "");
+const ul = (items) => (items.length ? `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>` : "");
+const related = (p) => (p.note?.related || []).filter((r) => paperOf(r.paper));
+const laterThan = (p) => papers.filter((x) => related(x).some((r) => r.paper === p.key));
+
+// 每 400 字約一分鐘
+const minutes = (p) => Math.max(1, Math.round((p.body || p.abstract || "").replace(/\[\[.*?\]\]|\s/g, "").length / 400));
+
+function guide(p) {
+  if (p.note) return markdown(p.body);
+  if (p.abstract) return `<h2>英文摘要</h2><p lang="en">${esc(p.abstract)}</p><h2>導讀尚未產生</h2><p>設定 LLM_API_KEY 後，下次更新時會自動補上。</p>`;
+  return "<h2>導讀尚未產生</h2><p>請先閱讀原文。</p>";
+}
+
+function dayView(p) {
+  const d = parse(p.date), n = p.note, i = papers.indexOf(p);
+  const rel = related(p);
+  // 為各節標題加上錨點，供目錄使用
+  const toc = [];
+  const body = guide(p).replace(/<h2>(.*?)<\/h2>/g, (_, t) => { toc.push(t); return `<h2 id="s${toc.length}" tabindex="-1">${t}</h2>`; });
+  return `<article class="sheet">
+    <div class="top">
+      <div class="date">
+        <div class="date-row"><span>${d.getMonth() + 1} 月</span><span>星期${"日一二三四五六"[d.getDay()]}</span></div>
+        <div class="num">${d.getDate()}</div>
+        <div class="date-row"><span>${d.getFullYear()}</span><span>${lunar(d)}</span></div>
+      </div>
+      <div class="lead">
+        <p class="kind">${meta(p)} ${p.kind === "new" ? "新近論文" : "經典論文"}</p>
+        <h1>${phrase(titleOf(p))}</h1>
+        ${n?.title_zh ? `<p class="orig" lang="en">${esc(p.title)}</p>` : ""}
+        ${n ? `<dl class="brief">
+          <dt>研究問題</dt><dd>${esc(n.question)}</dd>
+          <dt>主要貢獻</dt><dd>${esc(n.contribution)}</dd>
+          ${rel.length ? `<dt>串接論文</dt><dd>${ul(rel.map((r) => `${esc(r.relation)}：${linkTo(`papers/${r.paper}`)}`))}</dd>` : ""}
+        </dl>` : ""}
+      </div>
+    </div>
+    <div class="turn">
+      <button data-go="${i - 1}" ${i > 0 ? "" : "disabled"}>前一篇</button>
+      <button data-go="${i + 1}" ${i < papers.length - 1 ? "" : "disabled"}>後一篇</button>
+    </div>
+    <div class="read">
+      <div class="side">
+        <nav class="toc" aria-label="本篇目錄"><h2>本篇目錄</h2>${ul(toc.map((t, k) => `<button data-jump="s${k + 1}">${t}</button>`))}<p>約 ${minutes(p)} 分鐘</p></nav>
+        <dl class="facts">
+          ${fact("原文", ul([`<a href="${safeUrl(p.url)}" rel="noopener">論文頁面</a>`, ...(p.pdf ? [`<a href="${safeUrl(p.pdf)}" rel="noopener">PDF</a>`] : [])]))}
+          ${fact("作者", esc(p.authors.join("、")))}
+          ${fact("相關概念", ul((n?.concepts || []).map((c) => linkTo(`concepts/${c}`))))}
+          ${fact("後續串接至本篇", ul(laterThan(p).map((x) => linkTo(`papers/${x.key}`))))}
+          ${fact("導讀依據", n ? `由 AI 依論文${esc(n.basis || "摘要")}撰寫，引用前請核對原文。` : "")}
+        </dl>
+      </div>
+      <div class="prose">${body}</div>
+    </div>
+  </article>`;
+}
+
+/* ---------- 串接 ---------- */
+
+const ROW = 112;
+
+function linksView() {
+  const rows = [...papers].reverse();
+  const at = (key) => rows.findIndex((p) => p.key === key);
+  const edges = rows.flatMap((p) => related(p).map((r) => ({ from: p.key, to: r.paper, relation: r.relation })));
+  const W = matchMedia("(max-width: 52rem)").matches ? 52 : 140, X = W - 8; // 手機上弧線收窄
+  const y = (i) => i * ROW + ROW / 2;
+  const span = Math.max(1, ...edges.map((e) => at(e.to) - at(e.from)));
+  const arcs = edges.map((e) => {
+    const y1 = y(at(e.from)), y2 = y(at(e.to));
+    const w = X * 0.25 + X * 0.68 * Math.sqrt((at(e.to) - at(e.from)) / span);
+    return `<path data-a="${esc(e.from)}" data-b="${esc(e.to)}" d="M${X} ${y1} C${X - w * 1.33} ${y1} ${X - w * 1.33} ${y2} ${X} ${y2}"/>`;
+  }).join("");
+  const ideas = rows.flatMap((p) => (p.note?.ideas || []).map((x) => ({ ...x, on: p })));
+  return `<section class="sheet page">
+    <h1>論文串接</h1>
+    <p class="intro">弧線連接內容有實質關聯的論文。新論文收錄時，會先對照所有先前論文的重點，再細讀最相關的幾篇。</p>
+    <div class="arcs" style="--row:${ROW}px">
+      <svg width="${W}" height="${rows.length * ROW}" aria-hidden="true">${arcs}${rows.map((p, i) => `<circle data-k="${esc(p.key)}" cx="${X}" cy="${y(i)}" r="6"/>`).join("")}</svg>
+      <ol>${rows.map((p) => `<li data-k="${esc(p.key)}"><a href="#/${p.date}">${esc(titleOf(p))}</a>
+        <p>${meta(p)}，${p.date.slice(5).replace("-", "/")} 收錄</p>
+        ${related(p).length ? `<p class="rel">${related(p).map((r) => `${esc(r.relation)}《${esc(titleOf(paperOf(r.paper)))}》`).join("；")}</p>` : ""}</li>`).join("")}</ol>
+    </div>
+    <h2>研究發想</h2>
+    ${ideas.length ? `<ul class="list ideas">${ideas.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.question)}</p>
+      <p class="from">依據：${x.papers.map((k) => linkTo(`papers/${k}`)).join("、")}。<a href="#/${x.on.date}/ideas">檢視做法</a></p></li>`).join("")}</ul>`
+      : '<p class="empty">累積至少兩篇有關聯的論文後，發想會列於此處。</p>'}
+  </section>`;
+}
+
+/* ---------- 概念 ---------- */
+
+const sources = (slug) => (data.backlinks[`concepts/${slug}`] || []).filter((t) => t.startsWith("papers/"));
+
+const conceptsView = () => `<section class="sheet page">
+    <h1>概念</h1>
+    <p class="intro">每個概念頁彙整多篇論文的證據，並隨新論文更新。</p>
+    <ul class="list concepts">${[...concepts].sort((a, b) => sources(b.slug).length - sources(a.slug).length)
+      .map((c) => `<li><a href="#/concepts/${esc(c.slug)}">${esc(c.title)}</a><p>${esc(c.summary)}</p><p class="count">${sources(c.slug).length} 篇論文</p></li>`).join("")}</ul>
+    <div class="upkeep">
+      <details><summary>知識庫檢查結果</summary><div class="prose">${data.lint ? markdown(data.lint) : "<p>每週日檢查一次，結果列於此處。</p>"}</div></details>
+      <details><summary>更新紀錄</summary><div class="prose">${markdown(data.log)}</div></details>
+    </div>
+  </section>`;
+
+function conceptView(c) {
+  const from = [...new Set(data.backlinks[`concepts/${c.slug}`] || [])];
+  const list = (kind) => ul(from.filter((t) => t.startsWith(kind)).map((t) => linkTo(t)));
+  return `<article class="sheet"><div class="read">
+    <div class="side"><dl class="facts">
+      ${fact("相關論文", list("papers/"))}
+      ${fact("提及此概念的概念", list("concepts/"))}
+      ${fact("最近更新", esc(c.updated))}
+      <dd><a href="#/concepts">所有概念</a></dd>
+    </dl></div>
+    <div class="prose"><h1>${esc(c.title)}</h1><p class="orig" lang="en">${esc(c.title_en)}</p><p>${esc(c.summary)}</p>${markdown(c.body)}</div>
+  </div></article>`;
+}
+
+/* ---------- 典藏 ---------- */
+
+function calendar() {
+  const [y, m] = monthShown;
+  const first = new Date(y, m, 1).getDay();
+  const days = new Date(y, m + 1, 0).getDate();
+  const num = (yy, mm) => yy * 12 + mm;
+  const [lo, hi] = [papers[0], papers.at(-1)].map((p) => parse(p.date)).map((d) => num(d.getFullYear(), d.getMonth()));
+  const cells = Array(first).fill("<span></span>");
+  for (let d = 1; d <= days; d++) {
+    const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const p = papers.find((x) => x.date === iso);
+    cells.push(p ? `<a class="${tone(iso)}" href="#/${iso}" aria-label="${m + 1} 月 ${d} 日：${esc(titleOf(p))}">${d}</a>` : `<span>${d}</span>`);
+  }
+  return `<div class="month-head"><button data-month="-1" ${num(y, m) > lo ? "" : "disabled"}>上個月</button><h2>${y} 年 ${m + 1} 月</h2><button data-month="1" ${num(y, m) < hi ? "" : "disabled"}>下個月</button></div>
+    <div class="month">${[..."日一二三四五六"].map((w, i) => `<b class="${TONES[i]}">${w}</b>`).join("")}${cells.join("")}</div>`;
+}
+
+function archiveList(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = papers.filter((p) => {
+    const s = [p.title, titleOf(p), p.authors.join(" "), p.venue, p.year, p.note?.contribution, p.body].join(" ").toLowerCase();
+    return words.every((w) => s.includes(w));
+  }).reverse();
+  return hits.map((p) => `<li><a href="#/${p.date}">${esc(titleOf(p))}</a><p>${meta(p)}，${p.date.replaceAll("-", "/")} 收錄</p>${p.note ? `<p>${esc(p.note.contribution)}</p>` : ""}</li>`).join("")
+    || '<li class="empty">查無符合的論文，請更換關鍵字。</li>';
+}
+
+const archiveView = () => `<section class="sheet page">
+    <h1>典藏</h1>
+    <input class="search" type="search" placeholder="以標題、作者、會議或內文搜尋" aria-label="搜尋典藏論文">
+    <div class="cols"><ul class="list results">${archiveList("")}</ul><div class="cal">${calendar()}</div></div>
+  </section>`;
+
+/* ---------- 路由 ---------- */
+
+function render() {
+  const [a, b] = location.hash.replace(/^#\/?/, "").split("/");
+  const latest = papers.at(-1);
+  let view, nav = "day", colour = today(), next = null, name;
+  if (a === "links") {
+    nav = "links"; name = "論文串接"; view = linksView();
+  } else if (a === "archive") {
+    nav = "archive"; name = "典藏"; view = archiveView();
+  } else if (a === "concepts") {
+    nav = "concepts";
+    const c = concepts.find((k) => k.slug === b);
+    name = c ? c.title : "概念";
+    view = c ? conceptView(c) : conceptsView();
+  } else {
+    next = papers.find((p) => p.date === a) || latest;
+    colour = next.date; name = titleOf(next); view = dayView(next);
+  }
+
+  const old = main.querySelector(".sheet");
+  const tearing = shown && next && next.date > shown.date && old;
+  main.innerHTML = `<div class="stack">${view}</div>`;
+  if (tearing) { // 撕掉舊的一頁，露出下一頁
+    const wrap = document.createElement("div");
+    wrap.className = "flying";
+    wrap.dataset.tone = tone(shown.date) || "week";
+    wrap.setAttribute("aria-hidden", "true");
+    wrap.inert = true;
+    old.querySelector(".read")?.remove();
+    wrap.append(old);
+    wrap.addEventListener("animationend", () => wrap.remove());
+    main.firstChild.append(wrap);
+  }
+  const first = shown === undefined;
+  shown = next;
+  document.body.dataset.tone = tone(colour);
+  document.title = `${name}｜每日一篇 HCI`;
+  document.querySelectorAll("header nav a").forEach((el) => {
+    const on = el.dataset.nav === nav && (nav !== "day" || next === latest);
+    on ? el.setAttribute("aria-current", "page") : el.removeAttribute("aria-current");
+  });
+  scrollTo(0, 0);
+  if (!first) main.focus({ preventScroll: true });
+  if (next && b === "ideas") jump([...main.querySelectorAll(".prose h2")].find((h) => h.textContent === "研究發想"));
+}
+
+function jump(el) {
+  if (!el) return;
+  el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  el.focus({ preventScroll: true });
+}
+
+const go = (i) => { if (papers[i]) location.hash = `#/${papers[i].date}`; };
+
+main.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b?.dataset.go) go(+b.dataset.go);
+  if (b?.dataset.month) {
+    const d = new Date(monthShown[0], monthShown[1] + +b.dataset.month, 1);
+    monthShown = [d.getFullYear(), d.getMonth()];
+    main.querySelector(".cal").innerHTML = calendar();
+  }
+  if (b?.dataset.jump) jump(document.getElementById(b.dataset.jump));
+});
+// 串接圖：指到一篇論文時，標出與它相連的弧線與論文
+const trace = (e) => {
+  const box = main.querySelector(".arcs");
+  if (!box) return;
+  const key = e.target.closest?.(".arcs li")?.dataset.k;
+  const near = new Set([key]);
+  box.classList.toggle("tracing", !!key);
+  box.querySelectorAll("path").forEach((p) => {
+    const on = p.dataset.a === key || p.dataset.b === key;
+    p.classList.toggle("on", on);
+    if (on) near.add(p.dataset.a).add(p.dataset.b);
+  });
+  box.querySelectorAll("[data-k]").forEach((el) => el.classList.toggle("on", near.has(el.dataset.k)));
+};
+main.addEventListener("pointerover", trace);
+main.addEventListener("focusin", trace);
+main.addEventListener("input", (e) => {
+  if (e.target.matches(".search")) main.querySelector(".results").innerHTML = archiveList(e.target.value);
+});
+addEventListener("keydown", (e) => {
+  if (!shown || e.target.matches("input") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "ArrowLeft") go(papers.indexOf(shown) - 1);
+  if (e.key === "ArrowRight") go(papers.indexOf(shown) + 1);
+});
+
+fetch("data.json", { cache: "no-cache" })
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((json) => {
+    data = json; ({ papers, concepts } = data);
+    if (!papers.length) { main.innerHTML = '<p class="loading">尚無論文。請至 GitHub 的 Actions 頁手動執行「每日論文」。</p>'; return; }
+    const d = parse(papers.at(-1).date);
+    monthShown = [d.getFullYear(), d.getMonth()];
+    addEventListener("hashchange", render);
+    render();
+  })
+  .catch(() => { main.innerHTML = '<p class="loading">論文資料讀取失敗，請重新整理頁面。</p>'; });

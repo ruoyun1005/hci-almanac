@@ -1,0 +1,9 @@
+# 紀錄
+
+## [2026-12-22] 收錄 | Guidelines for Human-AI Interaction（依據全文，2 個概念，串接 0 篇）
+
+## [2026-12-23] 收錄 | Generative Agents: Interactive Simulacra of Human Behavior（依據全文，2 個概念，串接 1 篇）
+
+## [2026-12-24] 收錄 | ChatMuse（依據全文，3 個概念，串接 2 篇）
+
+## [2026-12-24] 健檢 | 失效連結 0、孤立概念 0

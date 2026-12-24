@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-23",
+  "kind": "classic",
+  "topic": "human-ai",
+  "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+  "authors": [
+    "Joon Sung Park",
+    "Joseph C. O'Brien",
+    "Carrie J. Cai",
+    "Meredith Ringel Morris",
+    "Percy Liang",
+    "Michael S. Bernstein"
+  ],
+  "year": 2023,
+  "published": "2023-04-07",
+  "venue": "UIST",
+  "url": "https://arxiv.org/abs/2304.03442",
+  "pdf": "https://arxiv.org/pdf/2304.03442",
+  "doi": null,
+  "abstract": null
+}
