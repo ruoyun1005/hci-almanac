@@ -2,6 +2,7 @@
 
 本機預覽：python scripts/build.py && python -m http.server -d _site
 """
+import hashlib
 import json
 import shutil
 
@@ -45,6 +46,13 @@ def main():
             "news": issues(), "themes": json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["news"]["themes"],
             "log": text("log.md"), "lint": text("lint.md")}
     (OUT / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    # 檔案內容一變就換網址，避免瀏覽器拿舊的樣式配新的頁面
+    page = (OUT / "index.html").read_text(encoding="utf-8")
+    for name in ("fonts/fonts.css", "style.css", "app.js"):
+        tag = hashlib.md5((OUT / name).read_bytes()).hexdigest()[:8]
+        assert f'"{name}"' in page, f"index.html 找不到 {name}"
+        page = page.replace(f'"{name}"', f'"{name}?v={tag}"')
+    (OUT / "index.html").write_text(page, encoding="utf-8")
     print(f"_site 完成：{len(papers)} 篇論文、{len(concepts)} 個概念")
 
 
