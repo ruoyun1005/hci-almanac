@@ -62,7 +62,7 @@
 | 導讀語氣、章節、串接標準 | `AGENTS.md` |
 | 推播時間 | `.github/workflows/daily.yml` 的 `cron`（UTC，台灣時間減 8 小時） |
 | 網站外觀 | `site/style.css` |
-| 字體 | `site/style.css` 開頭的 `--font` 與 `--head`，字體檔在 `site/fonts/` |
+| 字體 | `site/style.css` 開頭的 `--font`，字體檔在 `site/fonts/` |
 | 主畫面圖示 | 換掉 `site/icon.png`（512 × 512，正方形，不要透明），瀏覽器分頁的小圖示是 `site/icon.svg` |
 | 主畫面名稱 | `site/index.html` 與 `site/manifest.webmanifest` 裡的「每日 HCI」 |
 
