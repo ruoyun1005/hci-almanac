@@ -86,12 +86,25 @@ function guide(p) {
   return "<h2>導讀尚未產生</h2><p>請先閱讀原文。</p>";
 }
 
+// 中文導讀與簡單英文版的切換，記住上次的選擇
+let lang = "zh";
+try { lang = localStorage.getItem("lang") || "zh"; } catch { /* 無痕模式可能不給存 */ }
+
+function englishGuide({ words, sections }) {
+  return `<div class="en-head"><p>先讀英文，看不懂再點開那一句的中文。</p><button data-all aria-pressed="false">顯示全部中文</button></div>
+    <h2>Key words</h2><dl class="words">${words.map((w) => `<div><dt lang="en">${esc(w.en)}</dt><dd>${esc(w.zh)}</dd></div>`).join("")}</dl>
+    ${sections.map((s) => `<h2>${esc(s.title)}</h2><ol class="pairs">${s.lines.map(([en, zh]) => `<li><p lang="en">${esc(en)}</p><button class="peek" aria-expanded="false"><span>看中文</span><b>${esc(zh)}</b></button></li>`).join("")}</ol>`).join("")}`;
+}
+
+const englishWords = (e) => e.sections.flatMap((s) => s.lines).reduce((n, [en]) => n + en.split(/\s+/).length, 0);
+
 function dayView(p) {
   const d = parse(p.date), n = p.note, i = papers.indexOf(p);
   const rel = related(p);
   // 為各節標題加上錨點，供目錄使用
   const toc = [];
-  const body = guide(p).replace(/<h2>(.*?)<\/h2>/g, (_, t) => { toc.push(t); return `<h2 id="s${toc.length}" tabindex="-1">${t}</h2>`; });
+  const english = lang === "en" && p.english;
+  const body = (english ? englishGuide(english) : guide(p)).replace(/<h2>(.*?)<\/h2>/g, (_, t) => { toc.push(t); return `<h2 id="s${toc.length}" tabindex="-1">${t}</h2>`; });
   return `<article class="sheet">
     <div class="top">
       <div class="date">
@@ -112,11 +125,12 @@ function dayView(p) {
     </div>
     <div class="turn">
       <button data-go="${i - 1}" ${i > 0 ? "" : "disabled"}>前一篇</button>
+      ${p.english ? `<div class="lang" role="group" aria-label="導讀語言"><button data-lang="zh" aria-pressed="${!english}">中文</button><button data-lang="en" aria-pressed="${!!english}">English</button></div>` : ""}
       <button data-go="${i + 1}" ${i < papers.length - 1 ? "" : "disabled"}>後一篇</button>
     </div>
     <div class="read">
       <div class="side">
-        <nav class="toc" aria-label="本篇目錄"><h2>本篇目錄</h2>${ul(toc.map((t, k) => `<button data-jump="s${k + 1}">${t}</button>`))}<p>約 ${minutes(p)} 分鐘</p></nav>
+        <nav class="toc" aria-label="本篇目錄"><h2>本篇目錄</h2>${ul(toc.map((t, k) => `<button data-jump="s${k + 1}">${t}</button>`))}<p>${english ? `${englishWords(english)} 個英文字，慢慢讀兩遍約 ${Math.round(englishWords(english) / 15)} 分鐘` : `約 ${minutes(p)} 分鐘`}</p></nav>
         <dl class="facts">
           ${fact("原文", ul([`<a href="${safeUrl(p.url)}" rel="noopener">論文頁面</a>`, ...(p.pdf ? [`<a href="${safeUrl(p.pdf)}" rel="noopener">PDF</a>`] : [])]))}
           ${fact("作者", esc(p.authors.join("、")))}
@@ -128,6 +142,64 @@ function dayView(p) {
       <div class="prose">${body}</div>
     </div>
   </article>`;
+}
+
+/* ---------- 電子報 ---------- */
+
+const ANGLES = { use: "可以怎麼用", research: "研究意義", related: "相關論文", caution: "留意" };
+const slash = (iso) => iso.replaceAll("-", "/");
+const themeOf = (id) => data.themes.find((t) => t.id === id)?.label || "";
+
+function newsItem(x, { lead = false, date = "" } = {}) {
+  const from = [themeOf(x.theme), x.source, x.stars ? `${x.stars.toLocaleString()} 顆星` : "", date && slash(date)].filter(Boolean);
+  const notes = (x.notes || []).map((n) => {
+    const link = n.paper && paperOf(n.paper) ? ` ${linkTo(`papers/${n.paper}`)}` : "";
+    return `<div><dt>${ANGLES[n.angle] || ""}</dt><dd>${esc(n.text)}${link}</dd></div>`;
+  }).join("");
+  return `<article class="item ${lead ? "lead-item" : ""}"><p class="src">${from.map(esc).join("，")}</p>
+    <h3><a href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
+    <p>${esc(x.what)}</p>${notes ? `<dl>${notes}</dl>` : ""}</article>`;
+}
+
+const repoRank = (list) => `<ul class="rank">${list.map((x) => `<li><div><a href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a><p>${esc(x.what)}</p>
+  ${(x.notes || []).map((n) => `<p class="src"><b>${ANGLES[n.angle] || ""}</b> ${esc(n.text)}</p>`).join("")}</div>
+  <span>${x.stars ? `${x.stars.toLocaleString()} 顆星` : ""}${x.lang ? `<br>${esc(x.lang)}` : ""}</span></li>`).join("")}</ul>`;
+
+function newsView(key) {
+  const all = [...data.news].reverse();
+  if (!all.length) return '<section class="sheet page"><h1>電子報</h1><p class="empty">第一期會在下週一出刊。</p></section>';
+  const every = all.flatMap((n) => n.items.map((x) => ({ ...x, date: n.date })));
+  const theme = data.themes.find((t) => t.id === key);
+  const issue = all.find((n) => n.date === key) || all[0];
+  const mode = theme ? "theme" : key === "repos" || key === "all" ? key : "issue";
+  const here = (on) => (on ? 'aria-current="page"' : "");
+  const link = (href, label, count, on) => `<li><a href="#/news${href}" ${here(on)}><b>${label}</b>${count ? `<small>${count}</small>` : ""}</a></li>`;
+  const repos = every.filter((x) => x.kind === "repo").sort((a, b) => b.date.localeCompare(a.date) || (b.stars || 0) - (a.stars || 0));
+
+  let body;
+  if (mode === "theme") {
+    body = `<h1>${esc(theme.label)}</h1>${every.filter((x) => x.theme === key).map((x) => newsItem(x, { date: x.date })).join("") || '<p class="empty">這個主題還沒有內容。</p>'}`;
+  } else if (mode === "repos") {
+    body = `<h1>開源專案</h1><p class="intro">收錄當時的星數，新的在前。</p>${repoRank(repos)}`;
+  } else if (mode === "all") {
+    body = `<h1>歷期電子報</h1><ul class="list">${all.map((n) => `<li><a href="#/news/${n.date}">${esc(n.title)}</a><p>第 ${data.news.indexOf(n) + 1} 期，${slash(n.date)}，${n.items.length} 則</p></li>`).join("")}</ul>`;
+  } else {
+    const [lead, ...rest] = issue.items;
+    const hot = rest.filter((x) => x.kind === "repo");
+    body = `<div class="issue-head"><h1>${phrase(issue.title)}</h1><p>第 ${data.news.indexOf(issue) + 1} 期<br>${slash(issue.date)}</p></div>
+      ${newsItem(lead, { lead: true })}
+      <div class="pair">${rest.filter((x) => x.kind !== "repo").map((x) => newsItem(x)).join("")}</div>
+      ${hot.length ? `<h2>熱門開源專案</h2>${repoRank(hot)}` : ""}
+      <p class="fine">由 AI 依公開資料整理，工具未經實測，安裝前請確認來源。</p>`;
+  }
+  return `<section class="sheet split news">
+    <nav class="terms" aria-label="電子報分類"><div>
+      <h2>電子報</h2><ul>${link("", "最新一期", "", mode === "issue" && issue === all[0])}${link("/all", "歷期", `${all.length} 期`, mode === "all" || (mode === "issue" && issue !== all[0]))}</ul>
+      <h2>依主題看</h2><ul>${data.themes.map((t) => link(`/${t.id}`, esc(t.label), `${every.filter((x) => x.theme === t.id).length} 則`, theme === t)).join("")}</ul>
+      <h2>排行</h2><ul>${link("/repos", "開源專案", `${repos.length} 個`, mode === "repos")}</ul>
+    </div></nav>
+    <div class="news-main">${body}</div>
+  </section>`;
 }
 
 /* ---------- 串接 ---------- */
@@ -233,6 +305,8 @@ function render() {
   let view, nav = "day", colour = today(), next = null, name;
   if (a === "links") {
     nav = "links"; name = "論文串接"; view = linksView();
+  } else if (a === "news") {
+    nav = "news"; name = data.news.find((n) => n.date === b)?.title || "電子報"; view = newsView(b);
   } else if (a === "archive") {
     nav = "archive"; name = "典藏"; view = archiveView();
   } else if (a === "concepts") {
@@ -268,7 +342,7 @@ function render() {
     on ? el.setAttribute("aria-current", "page") : el.removeAttribute("aria-current");
   });
   scrollTo(0, 0);
-  if (!first) (main.querySelector(".picked .terms [aria-current]") || main).focus({ preventScroll: true });
+  if (!first) (main.querySelector(".picked .terms [aria-current], .news .terms [aria-current]") || main).focus({ preventScroll: true });
   if (next && b === "ideas") jump([...main.querySelectorAll(".prose h2")].find((h) => h.textContent === "研究發想"));
 }
 
@@ -287,6 +361,21 @@ main.addEventListener("click", (e) => {
     const d = new Date(monthShown[0], monthShown[1] + +b.dataset.month, 1);
     monthShown = [d.getFullYear(), d.getMonth()];
     main.querySelector(".cal").innerHTML = calendar();
+  }
+  if (b?.dataset.lang && b.dataset.lang !== lang) { // 只換內文，捲動位置不動
+    lang = b.dataset.lang;
+    try { localStorage.setItem("lang", lang); } catch { /* 不記也能用 */ }
+    const t = document.createElement("template");
+    t.innerHTML = dayView(shown);
+    main.querySelector(".read").replaceWith(t.content.querySelector(".read"));
+    main.querySelectorAll("[data-lang]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.lang === lang));
+  }
+  if (b?.matches(".peek")) b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true");
+  if (b && "all" in b.dataset) {
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on);
+    b.textContent = on ? "收起全部中文" : "顯示全部中文";
+    main.querySelectorAll(".peek").forEach((x) => x.setAttribute("aria-expanded", on));
   }
   if (b?.dataset.jump) jump(document.getElementById(b.dataset.jump));
 });

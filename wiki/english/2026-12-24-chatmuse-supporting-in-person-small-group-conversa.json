@@ -1,0 +1,183 @@
+{
+ "words": [
+  {
+   "en": "participant",
+   "zh": "受試者，參加研究的人"
+  },
+  {
+   "en": "headset",
+   "zh": "頭戴裝置"
+  },
+  {
+   "en": "suggestion",
+   "zh": "建議"
+  },
+  {
+   "en": "feedback",
+   "zh": "回饋"
+  },
+  {
+   "en": "condition",
+   "zh": "條件，實驗裡的一種情況"
+  },
+  {
+   "en": "compare",
+   "zh": "比較"
+  },
+  {
+   "en": "significant",
+   "zh": "（統計上）顯著的"
+  },
+  {
+   "en": "workload",
+   "zh": "工作負荷，做事時的負擔"
+  }
+ ],
+ "sections": [
+  {
+   "title": "The problem",
+   "lines": [
+    [
+     "Talking in a small group is not easy.",
+     "在小組裡談話並不容易。"
+    ],
+    [
+     "You must listen, remember, and speak at the right time.",
+     "你必須傾聽、記住，並在對的時間說話。"
+    ],
+    [
+     "A mixed reality headset can show helpful information.",
+     "混合實境頭戴裝置可以顯示有用的資訊。"
+    ],
+    [
+     "But bad timing can break the conversation.",
+     "但是時機不好會打斷對話。"
+    ],
+    [
+     "The researchers asked one main question.",
+     "研究人員問了一個主要的問題。"
+    ],
+    [
+     "How can an AI help people talk without disturbing them?",
+     "AI 要怎麼幫助人們談話，又不打擾他們？"
+    ]
+   ]
+  },
+  {
+   "title": "How they studied it",
+   "lines": [
+    [
+     "First, the team talked with ten participants.",
+     "首先，團隊訪談了十位受試者。"
+    ],
+    [
+     "These people tried two early designs.",
+     "這些人試用了兩個早期設計。"
+    ],
+    [
+     "Then the team built a system called ChatMuse.",
+     "接著，團隊做了一個叫 ChatMuse 的系統。"
+    ],
+    [
+     "ChatMuse listens to the group and gives short suggestions.",
+     "ChatMuse 聽小組說話，並給出簡短的建議。"
+    ],
+    [
+     "It also measures how long you look at each suggestion.",
+     "它也測量你看每個建議看了多久。"
+    ],
+    [
+     "This time is a kind of feedback.",
+     "這段時間就是一種回饋。"
+    ],
+    [
+     "Next, six groups tested the system.",
+     "接下來，六個小組測試了這個系統。"
+    ],
+    [
+     "Each group tried three conditions.",
+     "每一組都嘗試了三種條件。"
+    ],
+    [
+     "One condition had no help at all.",
+     "其中一種條件完全沒有輔助。"
+    ],
+    [
+     "One condition had ChatMuse without feedback.",
+     "一種條件是沒有回饋的 ChatMuse。"
+    ],
+    [
+     "The last condition had the full system.",
+     "最後一種條件是完整的系統。"
+    ]
+   ]
+  },
+  {
+   "title": "What they found",
+   "lines": [
+    [
+     "The team compared the two ChatMuse conditions.",
+     "團隊比較了兩種 ChatMuse 條件。"
+    ],
+    [
+     "With feedback, people used more of the suggestions.",
+     "有回饋時，人們採用了更多建議。"
+    ],
+    [
+     "The change was significant in four of the six groups.",
+     "六組之中，有四組的改變達到顯著。"
+    ],
+    [
+     "In five groups, people shared the talking time more equally.",
+     "有五組的人，說話時間分配得更平均。"
+    ],
+    [
+     "The workload did not change in a significant way.",
+     "工作負荷沒有顯著的改變。"
+    ],
+    [
+     "Some participants felt pressure from the suggestions.",
+     "有些受試者從建議中感到壓力。"
+    ]
+   ]
+  },
+  {
+   "title": "What to be careful about",
+   "lines": [
+    [
+     "The study was small.",
+     "這個研究的規模很小。"
+    ],
+    [
+     "Each conversation was only about fifteen minutes long.",
+     "每次對話只有大約十五分鐘。"
+    ],
+    [
+     "The system gave help almost ninety percent of the time.",
+     "系統幾乎有九成的時候都在提供協助。"
+    ],
+    [
+     "This may be too much help.",
+     "這樣的協助可能太多了。"
+    ]
+   ]
+  },
+  {
+   "title": "What we can use",
+   "lines": [
+    [
+     "Good timing is as important as good content.",
+     "好的時機和好的內容一樣重要。"
+    ],
+    [
+     "Give people ideas, not complete sentences to read.",
+     "給人們想法，而不是照著唸的完整句子。"
+    ],
+    [
+     "Then they can still speak in their own way.",
+     "這樣他們仍然可以用自己的方式說話。"
+    ]
+   ]
+  }
+ ]
+}

@@ -42,6 +42,14 @@ jobs:
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
         run: python scripts/daily.py run
 
+      - name: 每週電子報
+        id: news
+        if: github.event_name != 'push'
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/daily.py news
+
       - name: 存回 repo
         if: github.event_name != 'push'
         run: |
@@ -68,3 +76,10 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           SITE_URL: ${{ steps.deploy.outputs.page_url }}
         run: python scripts/daily.py notify
+
+      - name: 推播電子報
+        if: steps.news.outputs.issued == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SITE_URL: ${{ steps.deploy.outputs.page_url }}
+        run: python scripts/daily.py notify-news

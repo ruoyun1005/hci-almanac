@@ -5,6 +5,8 @@
 - 新論文來自 arXiv，優先選標明 CHI 或 UIST 的。經典來自 Semantic Scholar，限定 CHI 與 UIST，從引用數最高的幾篇裡挑。兩種輪流。
 - 主題在「沉浸式與互動體驗」和「人與 AI 互動」之間輪流，都找不到時才放寬。
 - 有全文（arXiv 或公開 PDF）就讀全文，沒有才退回摘要，頁面會標明依據。
+- 每篇論文附簡單英文版，在論文頁切換，逐句點開看中文。
+- 每週一另外出一期電子報：最近的 HCI 研究、AI 工具與開源專案，6 到 8 則。來源是 arXiv、Hacker News 與 GitHub。
 - 不需要伺服器。
 
 ## 設定
@@ -54,17 +56,26 @@
 | 想改什麼 | 改哪裡 |
 |---|---|
 | 主題、關鍵字、AI 模型 | `config.json` |
+| 電子報的主題、搜尋關鍵字、星數門檻 | `config.json` 的 `news` |
+| 電子報的語氣與挑選標準 | `AGENTS.md` 的「電子報」 |
+| 英文版的難度與長度 | `AGENTS.md` 的「簡單英文版」 |
 | 導讀語氣、章節、串接標準 | `AGENTS.md` |
 | 推播時間 | `.github/workflows/daily.yml` 的 `cron`（UTC，台灣時間減 8 小時） |
 | 網站外觀 | `site/style.css` |
+| 字體 | `site/style.css` 開頭的 `--font` 與 `--head`，字體檔在 `site/fonts/` |
 | 主畫面圖示 | 換掉 `site/icon.png`（512 × 512，正方形，不要透明），瀏覽器分頁的小圖示是 `site/icon.svg` |
 | 主畫面名稱 | `site/index.html` 與 `site/manifest.webmanifest` 裡的「每日 HCI」 |
 
 本機預覽：`python3 scripts/build.py && python3 -m http.server -d _site`，再開 http://localhost:8000
 
+## 字體授權
+
+中文字體是[未來熒黑](https://github.com/welai/glow-sans)，以 SIL Open Font License 1.1 授權，條款見 `site/fonts/OFL.txt`。
+
 ## 已知限制
 
-- 導讀與串接由 AI 撰寫，可能有誤。引用前請核對原文。
+- 導讀、串接與電子報由 AI 撰寫，可能有誤。引用前請核對原文。
+- 電子報裡的工具沒有實測過。安裝前先看原始頁面，確認來源可信。
 - 較舊的 CHI／UIST 論文常沒有公開全文，因此經典論文優先挑讀得到全文的。
 - GitHub 的排程在尖峰時段可能延遲。
 - 網站和 repo 都是公開的，不要把私人筆記放進來。

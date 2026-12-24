@@ -19,5 +19,19 @@
   "llm": {
     "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
     "model": "gemini-3.8-flash"
+  },
+  "news": {
+    "themes": [
+      { "id": "immersive", "label": "沉浸式與 3D" },
+      { "id": "human-ai", "label": "人與 AI 互動" },
+      { "id": "design", "label": "設計與創作" },
+      { "id": "dev", "label": "開源與寫程式" },
+      { "id": "research", "label": "研究輔助" }
+    ],
+    "hn_queries": ["AI", "design", "agent", "3D", "VR", "animation", "canvas", "editor", "research"],
+    "hn_min_points": 10,
+    "github_topics": ["human-computer-interaction", "webxr", "generative-ui", "design-tools", "figma", "creative-coding", "ai-agents", "claude-code", "3d", "user-research"],
+    "github_min_stars": 100,
+    "github_max_age_days": 45
   }
 }

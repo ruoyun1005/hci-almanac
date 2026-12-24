@@ -1,0 +1,175 @@
+{
+ "words": [
+  {
+   "en": "agent",
+   "zh": "代理人，會自己行動的程式角色"
+  },
+  {
+   "en": "memory",
+   "zh": "記憶"
+  },
+  {
+   "en": "believable",
+   "zh": "可信的，看起來合理的"
+  },
+  {
+   "en": "version",
+   "zh": "版本"
+  },
+  {
+   "en": "reflection",
+   "zh": "反思"
+  },
+  {
+   "en": "remove",
+   "zh": "移除，拿掉"
+  },
+  {
+   "en": "compare",
+   "zh": "比較"
+  },
+  {
+   "en": "result",
+   "zh": "結果"
+  }
+ ],
+ "sections": [
+  {
+   "title": "The problem",
+   "lines": [
+    [
+     "Many games have characters that follow a script.",
+     "許多遊戲的角色都照著腳本行動。"
+    ],
+    [
+     "These characters look strange in new situations.",
+     "這些角色在新的情況下會顯得奇怪。"
+    ],
+    [
+     "The researchers wanted more believable characters.",
+     "研究人員想要更可信的角色。"
+    ],
+    [
+     "A believable character remembers the past.",
+     "可信的角色會記得過去。"
+    ],
+    [
+     "It also acts in a way that makes sense.",
+     "它的行動也要合理。"
+    ]
+   ]
+  },
+  {
+   "title": "How they studied it",
+   "lines": [
+    [
+     "The team made a small town with 25 agents.",
+     "團隊做了一個有 25 個代理人的小鎮。"
+    ],
+    [
+     "A language model controls each agent.",
+     "每個代理人由一個語言模型控制。"
+    ],
+    [
+     "Each agent has a memory.",
+     "每個代理人都有記憶。"
+    ],
+    [
+     "The memory saves everything the agent sees and does.",
+     "記憶會儲存代理人看到和做過的一切。"
+    ],
+    [
+     "Sometimes the agent stops and thinks about its memory.",
+     "有時候代理人會停下來，思考自己的記憶。"
+    ],
+    [
+     "This step is called reflection.",
+     "這個步驟叫做反思。"
+    ],
+    [
+     "The agent also makes a plan for each day.",
+     "代理人也會為每一天做計畫。"
+    ],
+    [
+     "Then 100 participants compared different versions.",
+     "接著，100 位受試者比較了不同的版本。"
+    ],
+    [
+     "In some versions, the team removed one part.",
+     "在某些版本裡，團隊移除了一個部分。"
+    ]
+   ]
+  },
+  {
+   "title": "What they found",
+   "lines": [
+    [
+     "The full version was the most believable.",
+     "完整的版本最可信。"
+    ],
+    [
+     "The result was worse when any part was removed.",
+     "移除任何一個部分，結果都會變差。"
+    ],
+    [
+     "The full version was also better than answers from human workers.",
+     "完整的版本也比人類工作者寫的回答更好。"
+    ],
+    [
+     "The agents shared news with each other.",
+     "代理人會彼此分享消息。"
+    ],
+    [
+     "One agent planned a Valentine's Day party.",
+     "有一個代理人籌備了情人節派對。"
+    ],
+    [
+     "After two days, 13 agents knew about the party.",
+     "兩天後，有 13 個代理人知道這個派對。"
+    ],
+    [
+     "Twelve agents were invited, and five came.",
+     "十二個代理人受到邀請，有五個出席。"
+    ]
+   ]
+  },
+  {
+   "title": "What to be careful about",
+   "lines": [
+    [
+     "The agents still made mistakes.",
+     "代理人還是會犯錯。"
+    ],
+    [
+     "Sometimes they could not find the right memory.",
+     "有時候它們找不到對的記憶。"
+    ],
+    [
+     "Sometimes they added details that were not true.",
+     "有時候它們會加上不真實的細節。"
+    ],
+    [
+     "The system was also slow and expensive.",
+     "這個系統也又慢又貴。"
+    ]
+   ]
+  },
+  {
+   "title": "What we can use",
+   "lines": [
+    [
+     "Memory, reflection, and planning work well together.",
+     "記憶、反思和計畫一起使用，效果很好。"
+    ],
+    [
+     "We can use this idea in games and virtual worlds.",
+     "我們可以把這個想法用在遊戲和虛擬世界。"
+    ],
+    [
+     "But we should test the speed first.",
+     "但是我們應該先測試速度。"
+    ]
+   ]
+  }
+ ]
+}

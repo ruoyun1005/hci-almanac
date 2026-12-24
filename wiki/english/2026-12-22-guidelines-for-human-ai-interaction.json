@@ -1,0 +1,167 @@
+{
+ "words": [
+  {
+   "en": "guideline",
+   "zh": "準則，做事的參考規則"
+  },
+  {
+   "en": "user",
+   "zh": "使用者"
+  },
+  {
+   "en": "product",
+   "zh": "產品"
+  },
+  {
+   "en": "example",
+   "zh": "例子"
+  },
+  {
+   "en": "mistake",
+   "zh": "錯誤"
+  },
+  {
+   "en": "explain",
+   "zh": "解釋"
+  },
+  {
+   "en": "broke (break)",
+   "zh": "違反了（break 的過去式）"
+  },
+  {
+   "en": "evaluate",
+   "zh": "評估"
+  }
+ ],
+ "sections": [
+  {
+   "title": "The problem",
+   "lines": [
+    [
+     "AI systems are different from normal software.",
+     "AI 系統和一般軟體不同。"
+    ],
+    [
+     "Normal software does the same thing every time.",
+     "一般軟體每次都做一樣的事。"
+    ],
+    [
+     "An AI system can make mistakes.",
+     "AI 系統可能會犯錯。"
+    ],
+    [
+     "It can also change over time.",
+     "它也可能隨著時間改變。"
+    ],
+    [
+     "Designers had many ideas about good AI design.",
+     "對於好的 AI 設計，設計師有很多想法。"
+    ],
+    [
+     "But these ideas were in many different places.",
+     "但是這些想法散落在許多不同的地方。"
+    ]
+   ]
+  },
+  {
+   "title": "How they studied it",
+   "lines": [
+    [
+     "First, the team collected 168 design ideas.",
+     "首先，團隊收集了 168 個設計想法。"
+    ],
+    [
+     "They put similar ideas into groups.",
+     "他們把相似的想法分成一組。"
+    ],
+    [
+     "After many checks, they kept 18 guidelines.",
+     "經過多次檢查，他們留下 18 條準則。"
+    ],
+    [
+     "Then 49 design experts tested the guidelines.",
+     "接著，49 位設計專家測試了這些準則。"
+    ],
+    [
+     "The experts evaluated 20 AI products.",
+     "專家評估了 20 個 AI 產品。"
+    ],
+    [
+     "They looked for good examples and bad examples.",
+     "他們尋找好的例子和不好的例子。"
+    ]
+   ]
+  },
+  {
+   "title": "What they found",
+   "lines": [
+    [
+     "The experts found 785 examples.",
+     "專家找到了 785 個例子。"
+    ],
+    [
+     "In 313 examples, the product followed a guideline.",
+     "在 313 個例子裡，產品遵守了準則。"
+    ],
+    [
+     "In 277 examples, the product broke a guideline.",
+     "在 277 個例子裡，產品違反了準則。"
+    ],
+    [
+     "Many products did not explain their actions.",
+     "許多產品沒有解釋自己的行為。"
+    ],
+    [
+     "Many products did not say how well they work.",
+     "許多產品沒有說明自己做得多好。"
+    ],
+    [
+     "Users could not know when to trust the system.",
+     "使用者無法知道什麼時候該相信系統。"
+    ]
+   ]
+  },
+  {
+   "title": "What to be careful about",
+   "lines": [
+    [
+     "The study is from 2019.",
+     "這個研究是 2019 年的。"
+    ],
+    [
+     "AI products have changed a lot since then.",
+     "從那之後，AI 產品改變了很多。"
+    ],
+    [
+     "The experts were designers, not normal users.",
+     "這些專家是設計師，不是一般使用者。"
+    ],
+    [
+     "Some guidelines can also disagree with each other.",
+     "有些準則之間也可能互相衝突。"
+    ]
+   ]
+  },
+  {
+   "title": "What we can use",
+   "lines": [
+    [
+     "Tell users what the system can do.",
+     "告訴使用者系統能做什麼。"
+    ],
+    [
+     "Tell them how often it makes mistakes.",
+     "告訴他們系統多常犯錯。"
+    ],
+    [
+     "Make it easy to correct a mistake.",
+     "讓修正錯誤變得容易。"
+    ],
+    [
+     "Use the guidelines as a list to check your design.",
+     "把這些準則當成檢查設計的清單。"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-24",
+  "title": "答錯過半，觀眾仍想繼續問",
+  "items": [
+    {
+      "kind": "research",
+      "title": "Explorative AD：可以對話的 VR 音樂劇口述影像",
+      "url": "https://arxiv.org/abs/2612.27208",
+      "source": "IUI 2027",
+      "theme": "immersive",
+      "what": "視障觀眾看 360° VR 音樂劇時，可以隨時暫停，用說的詢問畫面內容，再接著看。15 位受試者共問了 111 個問題，四分之三超出場景概述。",
+      "notes": [
+        {
+          "angle": "research",
+          "text": "全程語音問答只有 44.1% 答對，15 人中卻有 14 人肯定能夠提問。控制權和正確率要分開評估。"
+        },
+        {
+          "angle": "use",
+          "text": "「暫停、發問、換個方向看、繼續」是一套現成的互動流程，沉浸式展演的導覽可以直接參考。"
+        },
+        {
+          "angle": "related",
+          "text": "ChatMuse 主動提示，介入率接近九成。這篇反過來，等觀眾開口才回答。",
+          "paper": "2026-12-24-chatmuse-supporting-in-person-small-group-conversa"
+        },
+        {
+          "angle": "caution",
+          "text": "每位受試者都是第二次觀看時才使用系統，理解變好可能有一部分來自重看。"
+        }
+      ]
+    },
+    {
+      "kind": "research",
+      "title": "ATHENA：聽你自言自語，找出推理的落差",
+      "url": "https://arxiv.org/abs/2612.27601",
+      "source": "arXiv",
+      "theme": "research",
+      "what": "寫研究計畫時邊想邊說，系統會比對說的話和實際的修改，兩邊對不上就提醒。",
+      "notes": [
+        {
+          "angle": "research",
+          "text": "多數寫作助手只看草稿，這套系統連思考過程一起看。提醒有 72% 被讀，讀過的有 73% 引發行動。"
+        },
+        {
+          "angle": "caution",
+          "text": "14 人的探索性研究，只涵蓋研究計畫這一種文體。"
+        }
+      ]
+    },
+    {
+      "kind": "research",
+      "title": "Vibe-Anime：把 2D 表演變成可以改的物件",
+      "url": "https://arxiv.org/abs/2612.26712",
+      "source": "arXiv",
+      "theme": "design",
+      "what": "先排角色的全身動作，再單獨微調一個部位。換角色或換鏡頭，動作都能沿用。",
+      "notes": [
+        {
+          "angle": "use",
+          "text": "做角色動畫時，可以借用「整體先行、局部後補」的分層方式。"
+        },
+        {
+          "angle": "caution",
+          "text": "單一作者的系統論文，摘要沒有提到使用者研究。"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "title": "blender-anything",
+      "url": "https://github.com/TiElixir/blender-anything",
+      "source": "GitHub",
+      "stars": 2097,
+      "lang": "Python",
+      "theme": "immersive",
+      "what": "拿手機拍一段實景，重建成真實尺寸的 Blender 場景。每個物件會標明是實測、估計，還是猜的。",
+      "notes": [
+        {
+          "angle": "use",
+          "text": "適合把展場或房間搬進 VR 原型，尺寸不用自己量。"
+        },
+        {
+          "angle": "caution",
+          "text": "需要 Blender 5。樹木、水面和鏡面效果差，細緻的房間可能要跑一小時以上。"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "title": "Open Artifacts",
+      "url": "https://github.com/openartifactsai/open-artifacts",
+      "source": "GitHub",
+      "stars": 2067,
+      "lang": "TypeScript",
+      "theme": "design",
+      "what": "讓 AI 代理人產出可編輯的簡報、介面設計和白板，檔案都存在自己的電腦。",
+      "notes": [
+        {
+          "angle": "use",
+          "text": "可以直接在成品上留言，送回給代理人改，省去反覆描述位置。"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "title": "Whiteboard",
+      "url": "https://whiteboard.build/",
+      "source": "Hacker News",
+      "theme": "human-ai",
+      "what": "把一大包程式碼變更轉成可互動的圖解導覽，多人可以一起審查。",
+      "notes": [
+        {
+          "angle": "research",
+          "text": "代理人寫的程式越來越長，人要怎麼看懂並負責，已經是介面問題。"
+        },
+        {
+          "angle": "caution",
+          "text": "描述來自開發團隊的自述。"
+        }
+      ]
+    },
+    {
+      "kind": "repo",
+      "title": "JamesDimachkie/make-the-film",
+      "url": "https://github.com/JamesDimachkie/make-the-film",
+      "source": "GitHub",
+      "stars": 996,
+      "theme": "design",
+      "what": "給程式代理人用的技能，依開放式的需求做短片，畫面和聲音同步。",
+      "notes": []
+    },
+    {
+      "kind": "repo",
+      "title": "berkantay/gpucanvas",
+      "url": "https://github.com/berkantay/gpucanvas",
+      "source": "GitHub",
+      "stars": 609,
+      "lang": "TypeScript",
+      "theme": "dev",
+      "what": "在無限畫布上放數千個仍可點選、打字的網頁元件，由 GPU 繪製。",
+      "notes": [
+        {
+          "angle": "caution",
+          "text": "版本還早。完整功能需要 Chrome 157 以上並開啟實驗選項。"
+        }
+      ]
+    }
+  ]
+}

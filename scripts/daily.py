@@ -1,7 +1,9 @@
 """每日流程。唯一的額外套件是 pypdf（讀 PDF 全文用，沒裝也能跑）。
 
 python scripts/daily.py run       選一篇論文、寫導讀、更新 wiki（週日加做健檢）
+python scripts/daily.py news      每週一出刊電子報
 python scripts/daily.py notify    把今天的論文推播到手機（ntfy）
+python scripts/daily.py notify-news  推播今天出刊的電子報
 python scripts/daily.py reindex   重建 wiki/index.md
 python scripts/daily.py lint      健檢 wiki
 
@@ -22,6 +24,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from zoneinfo import ZoneInfo
 
+import news
 from wikilib import RAW, ROOT, WIKI, links, pages, raw_papers, read_page, write_page
 
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -32,6 +35,7 @@ VENUE_FULL = {  # Semantic Scholar 使用的會議全名
 }
 MAX_CONCEPTS = 4
 MAX_LINKS = 3
+ENGLISH = WIKI / "english"  # 簡單英文版，一篇一個 JSON
 MAX_TEXT = 120_000  # 送給 LLM 的全文字數上限
 RELATIONS = ("延伸", "對照", "互補", "方法相近", "應用")
 
@@ -434,6 +438,44 @@ def connect(paper, draft, candidates, earlier, notes):
     return related, ideas[:2]
 
 
+def write_english(paper):
+    """依中文導讀寫一篇簡單英文版，逐句附中文。與導讀分開存，失敗不影響導讀。"""
+    meta, body = read_page(WIKI / "papers" / f"{paper['key']}.md")
+    body = body.split("## 與先前論文的串接")[0]
+    r = ask(f"""為這篇論文寫簡單英文版。遵守「簡單英文版」一節的規則。
+
+<論文標題>
+{paper['title']}
+</論文標題>
+
+<中文導讀>
+{meta.get('question')}
+{meta.get('contribution')}
+
+{body}
+</中文導讀>
+
+輸出 JSON：
+{{
+ "words": [{{"en": "單字或詞組", "zh": "在這篇裡的意思"}}],
+ "sections": [{{"title": "英文小標", "lines": [["一句英文", "這一句的中文"]]}}]
+}}""")
+    text = lambda x: isinstance(x, str) and x.strip()
+    words = [{"en": squash(w["en"]), "zh": squash(w["zh"])} for w in r.get("words") or []
+             if isinstance(w, dict) and text(w.get("en")) and text(w.get("zh"))]
+    sections = []
+    for s in r.get("sections") or []:
+        lines = [[squash(x[0]), squash(x[1])] for x in s.get("lines") or []
+                 if isinstance(x, list) and len(x) == 2 and all(map(text, x))]
+        if lines and text(s.get("title")):
+            sections.append({"title": squash(s["title"]), "lines": lines})
+    if sum(len(s["lines"]) for s in sections) < 12 or len(words) < 4:
+        raise RuntimeError("簡單英文版內容不足")
+    ENGLISH.mkdir(parents=True, exist_ok=True)
+    (ENGLISH / f"{paper['key']}.json").write_text(
+        json.dumps({"words": words[:10], "sections": sections}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 # ---------- wiki 維護 ----------
 
 def log(action, title):
@@ -451,6 +493,9 @@ def reindex():
     for p in reversed(raw_papers()):
         m = notes.get(p["key"], ({}, ""))[0]
         lines.append(f"- {p['date']} [[papers/{p['key']}|{p['title']}]]：{m.get('contribution', '（還沒有導讀）')}")
+    letters = news.issues()
+    if letters:
+        lines += ["", "## 電子報", ""] + [f"- {n['date']} {n['title']}（`wiki/news/{n['date']}.json`）" for n in reversed(letters)]
     (WIKI / "index.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -490,11 +535,31 @@ def lint():
 
 # ---------- 指令 ----------
 
-def run():
-    picked = pick()
+def output(key, value):
+    """把結果交給 GitHub Actions 的下一步。"""
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-            f.write(f"picked={str(picked).lower()}\n")
+            f.write(f"{key}={str(value).lower()}\n")
+
+
+def newsletter():
+    if not os.environ.get("LLM_API_KEY"):
+        print("::warning::沒有設定 LLM_API_KEY，略過電子報")
+        return
+    try:
+        issue = news.publish(CFG, TODAY, http, parse_arxiv, ask)
+    except (RuntimeError, KeyError, ValueError, TypeError, AttributeError, ET.ParseError) as e:
+        print(f"::warning::電子報出刊失敗，明天會再試：{e}")
+        return
+    if issue:
+        output("issued", True)
+        log("電子報", issue["title"])
+        reindex()
+
+
+def run():
+    picked = pick()
+    output("picked", picked)
     if os.environ.get("LLM_API_KEY"):
         done = pages("papers")
         # 最新的優先，順便補之前失敗或沒設金鑰時漏掉的，一次最多 3 篇
@@ -503,6 +568,12 @@ def run():
                 ingest(p)
             except (RuntimeError, KeyError, ValueError, TypeError, AttributeError) as e:
                 print(f"::warning::「{p['title']}」導讀失敗，明天會再試：{e}")
+        done = pages("papers")
+        for p in [p for p in reversed(raw_papers()) if p["key"] in done and not (ENGLISH / f"{p['key']}.json").exists()][:2]:
+            try:
+                write_english(p)
+            except (RuntimeError, KeyError, ValueError, TypeError, AttributeError) as e:
+                print(f"::warning::「{p['title']}」英文版失敗，明天會再試：{e}")
     else:
         print("::warning::沒有設定 LLM_API_KEY，今天只有論文資料和英文摘要")
     if picked and TODAY.weekday() == 6:
@@ -528,8 +599,22 @@ def notify():
     print("已推播")
 
 
+def notify_news():
+    topic = os.environ.get("NTFY_TOPIC")
+    today = [n for n in news.issues() if n["date"] == TODAY.isoformat()]
+    if not topic or not today:
+        print("沒有設定 NTFY_TOPIC 或今天沒有出刊，略過推播")
+        return
+    n = today[-1]
+    msg = {"topic": topic, "title": f"HCI 電子報：{n['title']}", "message": f"{n['items'][0]['title']}\n本期 {len(n['items'])} 則"}
+    if os.environ.get("SITE_URL"):
+        msg["click"] = f"{os.environ['SITE_URL'].rstrip('/')}/#/news/{n['date']}"
+    http("https://ntfy.sh/", msg)
+    print("已推播電子報")
+
+
 if __name__ == "__main__":
-    commands = {"run": run, "notify": notify, "reindex": reindex, "lint": lint}
+    commands = {"run": run, "news": newsletter, "notify": notify, "notify-news": notify_news, "reindex": reindex, "lint": lint}
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         raise SystemExit(__doc__)
     commands[sys.argv[1]]()

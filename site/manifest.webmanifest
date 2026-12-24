@@ -4,8 +4,8 @@
   "lang": "zh-Hant-TW",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#1d3fbf",
-  "theme_color": "#1d3fbf",
+  "background_color": "#e7ebf4",
+  "theme_color": "#e7ebf4",
   "icons": [
     { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-android.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }

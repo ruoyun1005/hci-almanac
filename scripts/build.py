@@ -5,6 +5,7 @@
 import json
 import shutil
 
+from news import issues
 from wikilib import ROOT, WIKI, links, pages, raw_papers
 
 OUT = ROOT / "_site"
@@ -18,7 +19,9 @@ def main():
     papers = []
     for p in raw_papers():
         meta, body = notes.get(p["key"], ({}, ""))
-        papers.append({**p, "note": meta or None, "body": body})
+        f = WIKI / "english" / f"{p['key']}.json"
+        english = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+        papers.append({**p, "note": meta or None, "body": body, "english": english})
 
     concepts = []
     for slug, (meta, body) in pages("concepts").items():
@@ -39,6 +42,7 @@ def main():
         return f.read_text(encoding="utf-8") if f.exists() else ""
 
     data = {"papers": papers, "concepts": concepts, "backlinks": back,
+            "news": issues(), "themes": json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["news"]["themes"],
             "log": text("log.md"), "lint": text("lint.md")}
     (OUT / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     print(f"_site 完成：{len(papers)} 篇論文、{len(concepts)} 個概念")
