@@ -29,147 +29,18 @@
    "zh": "比較"
   },
   {
-   "en": "result",
-   "zh": "結果"
+   "en": "architecture",
+   "zh": "架構"
   }
  ],
- "sections": [
-  {
-   "title": "The problem",
-   "lines": [
-    [
-     "Many games have characters that follow a script.",
-     "許多遊戲的角色都照著腳本行動。"
-    ],
-    [
-     "These characters look strange in new situations.",
-     "這些角色在新的情況下會顯得奇怪。"
-    ],
-    [
-     "The researchers wanted more believable characters.",
-     "研究人員想要更可信的角色。"
-    ],
-    [
-     "A believable character remembers the past.",
-     "可信的角色會記得過去。"
-    ],
-    [
-     "It also acts in a way that makes sense.",
-     "它的行動也要合理。"
-    ]
-   ]
-  },
-  {
-   "title": "How they studied it",
-   "lines": [
-    [
-     "The team made a small town with 25 agents.",
-     "團隊做了一個有 25 個代理人的小鎮。"
-    ],
-    [
-     "A language model controls each agent.",
-     "每個代理人由一個語言模型控制。"
-    ],
-    [
-     "Each agent has a memory.",
-     "每個代理人都有記憶。"
-    ],
-    [
-     "The memory saves everything the agent sees and does.",
-     "記憶會儲存代理人看到和做過的一切。"
-    ],
-    [
-     "Sometimes the agent stops and thinks about its memory.",
-     "有時候代理人會停下來，思考自己的記憶。"
-    ],
-    [
-     "This step is called reflection.",
-     "這個步驟叫做反思。"
-    ],
-    [
-     "The agent also makes a plan for each day.",
-     "代理人也會為每一天做計畫。"
-    ],
-    [
-     "Then 100 participants compared different versions.",
-     "接著，100 位受試者比較了不同的版本。"
-    ],
-    [
-     "In some versions, the team removed one part.",
-     "在某些版本裡，團隊移除了一個部分。"
-    ]
-   ]
-  },
-  {
-   "title": "What they found",
-   "lines": [
-    [
-     "The full version was the most believable.",
-     "完整的版本最可信。"
-    ],
-    [
-     "The result was worse when any part was removed.",
-     "移除任何一個部分，結果都會變差。"
-    ],
-    [
-     "The full version was also better than answers from human workers.",
-     "完整的版本也比人類工作者寫的回答更好。"
-    ],
-    [
-     "The agents shared news with each other.",
-     "代理人會彼此分享消息。"
-    ],
-    [
-     "One agent planned a Valentine's Day party.",
-     "有一個代理人籌備了情人節派對。"
-    ],
-    [
-     "After two days, 13 agents knew about the party.",
-     "兩天後，有 13 個代理人知道這個派對。"
-    ],
-    [
-     "Twelve agents were invited, and five came.",
-     "十二個代理人受到邀請，有五個出席。"
-    ]
-   ]
-  },
-  {
-   "title": "What to be careful about",
-   "lines": [
-    [
-     "The agents still made mistakes.",
-     "代理人還是會犯錯。"
-    ],
-    [
-     "Sometimes they could not find the right memory.",
-     "有時候它們找不到對的記憶。"
-    ],
-    [
-     "Sometimes they added details that were not true.",
-     "有時候它們會加上不真實的細節。"
-    ],
-    [
-     "The system was also slow and expensive.",
-     "這個系統也又慢又貴。"
-    ]
-   ]
-  },
-  {
-   "title": "What we can use",
-   "lines": [
-    [
-     "Memory, reflection, and planning work well together.",
-     "記憶、反思和計畫一起使用，效果很好。"
-    ],
-    [
-     "We can use this idea in games and virtual worlds.",
-     "我們可以把這個想法用在遊戲和虛擬世界。"
-    ],
-    [
-     "But we should test the speed first.",
-     "但是我們應該先測試速度。"
-    ]
-   ]
-  }
- ]
+ "sections": {
+  "摘要": "This study presents generative agents. They are software agents that use a large language model to simulate believable human behavior. The architecture has three parts: a memory stream, reflection, and planning. The authors let 25 agents live in a small sandbox town for two game days. They also ran a controlled evaluation with 100 participants. The full architecture was more believable than every version with a part removed. It was also more believable than answers written by crowdworkers. The agents also showed group behavior that nobody scripted. They spread information, formed relationships, and coordinated activities.",
+  "研究背景與問題": "Games, social prototyping, and training systems have long needed virtual characters with believable behavior. Characters made with rules or scripts cannot easily cover every situation in an open world.\nA large language model can produce reasonable behavior at a single moment. But prompts alone cannot keep that behavior consistent for a long time. Experiences keep growing, and they cannot all fit into one prompt. This study asks: What architecture do agents need so that they can use past experience and behave consistently over a long time?",
+  "研究方法": "**System architecture**\n- **Memory stream**: It records all observations, reflections, and plans in natural language. Each record includes the time it was created and the time it was last used.\n- **Retrieval**: The system ranks memories by a weighted sum of three normalized scores. Every weight is 1. Recency falls exponentially with a decay factor of 0.995. Importance is a score from 1 to 10 given by the language model. Relevance is the cosine similarity between the embedding vectors of the memory and the current situation.\n- **Reflection**: It starts when the total importance of recent events is over 150. This happens about two or three times a day. The system uses the latest 100 records to create three questions. It retrieves evidence, writes five insights, and shows which memories support them.\n- **Planning**: The system first makes a rough plan for the whole day. Then it divides the plan step by step into actions of 5 to 15 minutes. The agent can plan again when something new happens.\nThe model used in the study is gpt-3.5-turbo.\n**Controlled evaluation**: The study used a within-subjects design. 100 participants compared and ranked interview answers from five conditions. The conditions were the full architecture, no reflection, no reflection or planning, none of the three parts, and answers written by crowdworkers. The questions covered five areas: self-knowledge, memory, plans, reactions, and reflections.\n**Overall evaluation**: 25 agents ran continuously for two game days. The authors observed how information spread, how relationships formed, and how the agents coordinated activities.",
+  "研究結果": "**The believability ranking** uses TrueSkill scores. The average scores from high to low are:\n- Full architecture 29.89\n- No reflection 26.88\n- No reflection or planning 25.64\n- Crowdworkers 22.95\n- None of the three parts 21.21\nThe Kruskal-Wallis test was significant (H(4) = 150.29, p < 0.001). In later comparisons, all differences between conditions were significant, except the one between crowdworkers and none of the three parts. The effect size between the full architecture and none of the three parts was d = 8.16.\n**Group behavior**\n- The share of agents who knew that one agent was running for mayor rose from 4% to 32%. The share who knew about the Valentine's Day party rose from 4% to 52%.\n- The density of the relationship network rose from 0.167 to 0.74. The agents gave 453 answers about knowing each other, and 6 of them (1.3%) were false.\n- 12 agents were invited to the party, and 5 of them actually came.\n**Main errors**: Some agents failed to retrieve events that they should remember. Some added details that did not exist in their memories. Some misunderstood the rules of a physical space, such as entering a shop that was closed. Their tone was sometimes too formal, and they agreed with other people's suggestions too easily.",
+  "討論與限制": "The authors believe that observation, reflection, and planning each make a separate contribution to believability. The limits that the authors admit include:\n- The simulation was short. Even so, running 25 agents for two days cost thousands of dollars and took several days.\n- The crowdworkers' answers are only a basic level. They do not show the best that humans can do.\n- The system may suffer from prompt attacks or false memories that someone plants. It also inherits the biases of the language model.\nOn ethics, the authors point out the risk of parasocial relationships. They argue that agents should say clearly that they are computer systems. They also argue that agents should not replace real participants in research.\nNote: People often use the party as evidence of group coordination. However, only 5 of the 12 invited agents actually came. When we describe this group behavior as \"emergent,\" we should also report this number.",
+  "對設計實務的意涵": "For interactive worlds that need independent characters, this study offers a memory architecture that designers can use directly. The design of the retrieval score is the easiest part to reuse. Designers can change the weights of recency, importance, and relevance to fit their application.\nReal-time interactive systems need to evaluate cost and delay first. This study ran its computation offline. It did not prove that the architecture is fast enough for an immersive environment in real time.",
+  "與先前論文的串接": "**Application** [[papers/2026-12-22-guidelines-for-human-ai-interaction]]\nIn \"Guidelines for Human-AI Interaction,\" G12 (remember recent interactions) and G13 (learn from user behavior) only say what a system should do. They do not say how to build it. The memory stream and retrieval score in this paper offer one concrete way. Reading the two papers together also shows a gap. G2 asks a system to explain how reliable it is. But the agents in this paper add details that do not exist in their memories, and they do not tell people that they are not sure. When a system can remember more, it also has a greater need to explain how reliable it is.",
+  "研究發想": "### Agent memory with visible sources\n- **Question**: When an agent talks about a past event, it could also show the memory it used. Would this help users notice false content without making the character less believable?\n- **Possible method**: Compare three conditions: no source, a source that users can open, and an agent that says when it is not sure. Measure how often users notice false content and how believable they find the character.\n- **Still unclear**: Showing sources may break the immersion of role play. We first need to decide whether the system is for entertainment or for finding information.\n- **Based on**: [[papers/2026-12-22-guidelines-for-human-ai-interaction]], [[papers/2026-12-23-generative-agents-interactive-simulacra-of-human]]"
+ }
 }

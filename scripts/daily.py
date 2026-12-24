@@ -35,7 +35,7 @@ VENUE_FULL = {  # Semantic Scholar 使用的會議全名
 }
 MAX_CONCEPTS = 4
 MAX_LINKS = 3
-ENGLISH = WIKI / "english"  # 簡單英文版，一篇一個 JSON
+ENGLISH = WIKI / "english"  # 英文版，一篇一個 JSON
 MAX_TEXT = 120_000  # 送給 LLM 的全文字數上限
 RELATIONS = ("延伸", "對照", "互補", "方法相近", "應用")
 
@@ -439,38 +439,43 @@ def connect(paper, draft, candidates, earlier, notes):
 
 
 def write_english(paper):
-    """依中文導讀寫一篇簡單英文版，逐句附中文。與導讀分開存，失敗不影響導讀。"""
-    meta, body = read_page(WIKI / "papers" / f"{paper['key']}.md")
-    body = body.split("## 與先前論文的串接")[0]
-    r = ask(f"""為這篇論文寫簡單英文版。遵守「簡單英文版」一節的規則。
+    """把導讀的每一段完整翻成好讀的英文。與導讀分開存，失敗不影響導讀。"""
+    _, body = read_page(WIKI / "papers" / f"{paper['key']}.md")
+    parts = {}
+    for chunk in re.split(r"^## ", body, flags=re.M)[1:]:
+        head, _, text = chunk.partition("\n")
+        if head.strip() != "關鍵術語":  # 術語由網站的 Key words 顯示
+            parts[head.strip()] = [x.strip() for x in text.split("\n") if x.strip()]
+    prompt = f"""把這篇論文的中文導讀完整翻譯成英文。遵守「英文版」一節的規則。
 
 <論文標題>
 {paper['title']}
 </論文標題>
 
 <中文導讀>
-{meta.get('question')}
-{meta.get('contribution')}
-
-{body}
+{json.dumps(parts, ensure_ascii=False)}
 </中文導讀>
 
-輸出 JSON：
+輸出 JSON。sections 的鍵維持中文標題，每個陣列的項目數與中文相同，一項對一項：
 {{
  "words": [{{"en": "單字或詞組", "zh": "在這篇裡的意思"}}],
- "sections": [{{"title": "英文小標", "lines": [["一句英文", "這一句的中文"]]}}]
-}}""")
+ "sections": {{"摘要": ["第一段的完整英文翻譯"]}}
+}}"""
     text = lambda x: isinstance(x, str) and x.strip()
-    words = [{"en": squash(w["en"]), "zh": squash(w["zh"])} for w in r.get("words") or []
-             if isinstance(w, dict) and text(w.get("en")) and text(w.get("zh"))]
-    sections = []
-    for s in r.get("sections") or []:
-        lines = [[squash(x[0]), squash(x[1])] for x in s.get("lines") or []
-                 if isinstance(x, list) and len(x) == 2 and all(map(text, x))]
-        if lines and text(s.get("title")):
-            sections.append({"title": squash(s["title"]), "lines": lines})
-    if sum(len(s["lines"]) for s in sections) < 12 or len(words) < 4:
-        raise RuntimeError("簡單英文版內容不足")
+    for _ in range(2):  # 有漏翻的段落就再要一次
+        r = ask(prompt)
+        words = [{"en": squash(w["en"]), "zh": squash(w["zh"])} for w in r.get("words") or []
+                 if isinstance(w, dict) and text(w.get("en")) and text(w.get("zh"))]
+        sections, missing = {}, []
+        for head, zh in parts.items():
+            lines = [squash(x).replace(";", ",") for x in (r.get("sections") or {}).get(head) or [] if text(x)]
+            if len(lines) < len(zh):
+                missing.append(head)
+            sections[head] = "\n".join(lines)
+        if not missing and len(words) >= 4:
+            break
+    else:
+        raise RuntimeError(f"英文版不完整：{'、'.join(missing) or '單字太少'}")
     ENGLISH.mkdir(parents=True, exist_ok=True)
     (ENGLISH / f"{paper['key']}.json").write_text(
         json.dumps({"words": words[:10], "sections": sections}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

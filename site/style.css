@@ -68,32 +68,28 @@ main { padding-bottom: 4rem; }
 .turn button:disabled { visibility: hidden; }
 
 .turn { align-items: center; }
-.turn .lang { display: flex; border: 2px solid var(--ink); }
-.turn .lang button { padding: .15rem .9rem; }
-.turn .lang button:hover { text-decoration: none; }
-.turn .lang [aria-pressed="true"] { background: var(--ink); color: #fff; }
+/* 每節標題旁的中英切換 */
+[hidden] { display: none !important; }
+.swap { width: 2.25rem; height: 2.25rem; margin: -.4rem 0 -.4rem .4rem; padding: 0; vertical-align: middle; display: inline-grid; place-items: center; background: none; border: 0; border-radius: .5rem; color: var(--ink); cursor: pointer; }
+.swap svg { width: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.swap:hover { background: var(--fill); }
+.swap[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.prose section + section { margin-top: 2.2rem; }
+.prose section h2 { margin-top: 0; }
 
-/* 簡單英文版：左英文，右中文，中文點了才出現 */
-.en-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.6rem; }
-.en-head p { color: var(--soft); }
-.en-head button { flex: none; background: none; border: 0; color: var(--ink); font-weight: 700; padding: .3rem 0; cursor: pointer; }
-.en-head button:hover { text-decoration: underline; }
+/* Key words：從目錄最上方切換 */
+.toc .to-keys { display: block; width: 100%; border: 2px solid var(--ink); color: var(--ink); font-weight: 700; padding: .35rem .8rem; margin-bottom: 1.2rem; }
+.toc .to-keys:hover { background: var(--fill); text-decoration: none; }
+.keys > h2:first-child { margin-top: 0; }
+.return { display: none; background: none; border: 0; color: var(--ink); font-weight: 700; padding: .5rem 0; margin-top: 2rem; cursor: pointer; }
+.return:hover { text-decoration: underline; }
+
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 2rem; }
 .words div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding: .35rem 0; }
 .words dt { font-weight: 700; }
-.pairs { list-style: none; margin: 0; padding: 0; }
-.pairs li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem; border-bottom: 1px solid var(--line); margin: 0 !important; }
-.pairs p { font-size: 1.15rem; line-height: 1.7; padding: .7rem 0; }
-.peek { background: none; border: 0; text-align: left; padding: .7rem 0; cursor: pointer; line-height: 1.75; }
-.peek b { font-weight: 400; display: none; }
-.peek span { color: var(--ink); font-size: .92rem; }
-.peek:hover span { text-decoration: underline; }
-.peek[aria-expanded="true"] b { display: inline; }
-.peek[aria-expanded="true"] span { display: none; }
-
-.read { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); padding: 2.6rem 0 3.5rem; }
-.side { padding: 0 0 0 var(--pad); align-self: start; }
-@media (min-width: 52.01rem) and (min-height: 50rem) { .side { position: sticky; top: 1.5rem; } }
+.read { display: grid; grid-template-columns: 19rem minmax(0, 1fr); }
+.side { padding: 2.6rem 1.75rem 2.6rem var(--pad); align-self: start; }
+@media (min-width: 52.01rem) and (min-height: 50rem) { .side { position: sticky; top: 0; } }
 .toc { margin-bottom: 2rem; font-size: .95rem; line-height: 1.7; }
 .toc h2 { font-size: inherit; font-weight: 700; color: var(--ink); }
 .toc ul { list-style: none; padding: 0; }
@@ -105,6 +101,7 @@ main { padding-bottom: 4rem; }
 .facts dd { margin-bottom: 1.2rem; overflow-wrap: anywhere; }
 .facts ul { list-style: none; padding: 0; }
 .prose { padding: 0 var(--pad); max-width: 54rem; overflow-wrap: anywhere; }
+.read > .prose { border-left: 1px solid var(--ink); padding-block: 2.6rem 3.5rem; max-width: none; }
 .prose h1 { font-size: 1.7rem; font-weight: 700; line-height: 1.4; margin-bottom: 1rem; }
 .prose h2 { font-size: 1.2rem; font-weight: 700; line-height: 1.4; margin: 2.2rem 0 .5rem; }
 .prose h3 { font-size: 1.0625rem; font-weight: 700; margin: 1.5rem 0 .4rem; }
@@ -196,12 +193,14 @@ details .prose h2 { font-size: 1rem; margin: .8rem 0 .2rem; }
   .lead h1, .page > h1, .split .prose h1, .news-main h1 { font-size: 1.3rem; }
   .news-main .lead-item h3 { font-size: 1.15rem; }
   .prose h2 { font-size: 1.1rem; margin-top: 1.8rem; }
+  .prose section + section { margin-top: 1.8rem; }
+  .swap { width: 2.75rem; height: 2.75rem; }
+  .toc .to-keys { padding-block: .55rem; }
+  .return { display: block; }
   .news-main h2, .page > h2 { font-size: 1.15rem; }
   .orig { font-size: .95rem; }
-  .read { gap: 2.5rem; }
-  .pairs li { grid-template-columns: minmax(0, 1fr); gap: 0; padding: .3rem 0 .5rem; }
-  .pairs p { font-size: 1.05rem; padding-bottom: 0; }
-  .peek { padding: .2rem 0 .4rem; }
+  .read { gap: 2.5rem; padding: 2.6rem 0 3.5rem; }
+  .read > .prose { border-left: 0; padding-block: 0; }
   .side { display: contents; }
   .toc { padding: 0 var(--pad); margin: 0; }
   .facts { padding: 0 var(--pad); order: 3; }

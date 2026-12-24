@@ -86,25 +86,36 @@ function guide(p) {
   return "<h2>導讀尚未產生</h2><p>請先閱讀原文。</p>";
 }
 
-// 中文導讀與簡單英文版的切換，記住上次的選擇
-let lang = "zh";
-try { lang = localStorage.getItem("lang") || "zh"; } catch { /* 無痕模式可能不給存 */ }
+const TERMS = "關鍵術語"; // 這一節不放在導讀裡，改在 Key words 顯示
+const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>';
 
-function englishGuide({ words, sections }) {
-  return `<div class="en-head"><p>先讀英文，看不懂再點開那一句的中文。</p><button data-all aria-pressed="false">顯示全部中文</button></div>
-    <h2>Key words</h2><dl class="words">${words.map((w) => `<div><dt lang="en">${esc(w.en)}</dt><dd>${esc(w.zh)}</dd></div>`).join("")}</dl>
-    ${sections.map((s) => `<h2>${esc(s.title)}</h2><ol class="pairs">${s.lines.map(([en, zh]) => `<li><p lang="en">${esc(en)}</p><button class="peek" aria-expanded="false"><span>看中文</span><b>${esc(zh)}</b></button></li>`).join("")}</ol>`).join("")}`;
+// 英文段落裡的論文連結顯示英文標題
+const englishText = (src) => markdown(src.replace(/\[\[papers\/([\w.-]+)\]\]/g, (m, key) => (paperOf(key) ? `[[papers/${key}|${paperOf(key).title}]]` : m)));
+
+// 把導讀切成一節一節，每節各有中文與英文兩份，用標題旁的圖示切換
+function split(p) {
+  const [, ...parts] = guide(p).split("<h2>");
+  const all = parts.map((x) => { const [title, html] = x.split("</h2>"); return { title, html }; });
+  return { sections: all.filter((s) => s.title !== TERMS), terms: all.find((s) => s.title === TERMS)?.html || "" };
 }
 
-const englishWords = (e) => e.sections.flatMap((s) => s.lines).reduce((n, [en]) => n + en.split(/\s+/).length, 0);
+const section = ({ title, html }, k, english) => {
+  const text = english?.sections[title];
+  return `<section><h2 id="s${k + 1}" tabindex="-1">${title}${text ? `<button class="swap" aria-pressed="false" aria-label="${title}：英文" title="切換中英文">${ICON}</button>` : ""}</h2>
+    <div data-zh>${html}</div>${text ? `<div data-en lang="en" hidden>${englishText(text)}</div>` : ""}</section>`;
+};
+
+const keyWords = (words, terms) => `<div class="keys" hidden><h2 id="keys" tabindex="-1">Key words</h2>
+  ${words.length ? `<dl class="words">${words.map((w) => `<div><dt lang="en">${esc(w.en)}</dt><dd>${esc(w.zh)}</dd></div>`).join("")}</dl>` : ""}
+  ${terms ? `<h2>專有名詞</h2>${terms}` : ""}
+  <button class="return" data-keys>回到導讀</button></div>`;
 
 function dayView(p) {
   const d = parse(p.date), n = p.note, i = papers.indexOf(p);
   const rel = related(p);
-  // 為各節標題加上錨點，供目錄使用
-  const toc = [];
-  const english = lang === "en" && p.english;
-  const body = (english ? englishGuide(english) : guide(p)).replace(/<h2>(.*?)<\/h2>/g, (_, t) => { toc.push(t); return `<h2 id="s${toc.length}" tabindex="-1">${t}</h2>`; });
+  const { sections, terms } = split(p);
+  const words = p.english?.words || [];
+  const hasKeys = words.length || terms;
   return `<article class="sheet">
     <div class="top">
       <div class="date">
@@ -125,12 +136,11 @@ function dayView(p) {
     </div>
     <div class="turn">
       <button data-go="${i - 1}" ${i > 0 ? "" : "disabled"}>前一篇</button>
-      ${p.english ? `<div class="lang" role="group" aria-label="導讀語言"><button data-lang="zh" aria-pressed="${!english}">中文</button><button data-lang="en" aria-pressed="${!!english}">English</button></div>` : ""}
       <button data-go="${i + 1}" ${i < papers.length - 1 ? "" : "disabled"}>後一篇</button>
     </div>
     <div class="read">
       <div class="side">
-        <nav class="toc" aria-label="本篇目錄"><h2>本篇目錄</h2>${ul(toc.map((t, k) => `<button data-jump="s${k + 1}">${t}</button>`))}<p>${english ? `${englishWords(english)} 個英文字，慢慢讀兩遍約 ${Math.round(englishWords(english) / 15)} 分鐘` : `約 ${minutes(p)} 分鐘`}</p></nav>
+        <nav class="toc" aria-label="本篇目錄">${hasKeys ? '<button class="to-keys" data-keys>Key words</button>' : ""}<h2>本篇目錄</h2>${ul(sections.map((s, k) => `<button data-jump="s${k + 1}">${s.title}</button>`))}<p>約 ${minutes(p)} 分鐘</p></nav>
         <dl class="facts">
           ${fact("原文", ul([`<a href="${safeUrl(p.url)}" rel="noopener">論文頁面</a>`, ...(p.pdf ? [`<a href="${safeUrl(p.pdf)}" rel="noopener">PDF</a>`] : [])]))}
           ${fact("作者", esc(p.authors.join("、")))}
@@ -139,7 +149,7 @@ function dayView(p) {
           ${fact("導讀依據", n ? `由 AI 依論文${esc(n.basis || "摘要")}撰寫，引用前請核對原文。` : "")}
         </dl>
       </div>
-      <div class="prose">${body}</div>
+      <div class="prose"><div class="guide">${sections.map((s, k) => section(s, k, p.english)).join("")}</div>${hasKeys ? keyWords(words, terms) : ""}</div>
     </div>
   </article>`;
 }
@@ -352,6 +362,22 @@ function jump(el) {
   el.focus({ preventScroll: true });
 }
 
+// 右欄在導讀與 Key words 之間切換，回來時停在剛才讀的位置
+let readAt = 0;
+function showKeys(on) {
+  const keys = main.querySelector(".keys");
+  if (!keys || keys.hidden === !on) return;
+  if (on) readAt = scrollY;
+  keys.hidden = !on;
+  main.querySelector(".guide").hidden = on;
+  main.querySelector(".to-keys").textContent = on ? "回到導讀" : "Key words";
+  if (on) {
+    const h = document.getElementById("keys");
+    if (h.getBoundingClientRect().top < 0 || h.getBoundingClientRect().top > innerHeight * 0.6) h.scrollIntoView();
+    h.focus({ preventScroll: true });
+  } else scrollTo(0, readAt);
+}
+
 const go = (i) => { if (papers[i]) location.hash = `#/${papers[i].date}`; };
 
 main.addEventListener("click", (e) => {
@@ -362,22 +388,14 @@ main.addEventListener("click", (e) => {
     monthShown = [d.getFullYear(), d.getMonth()];
     main.querySelector(".cal").innerHTML = calendar();
   }
-  if (b?.dataset.lang && b.dataset.lang !== lang) { // 只換內文，捲動位置不動
-    lang = b.dataset.lang;
-    try { localStorage.setItem("lang", lang); } catch { /* 不記也能用 */ }
-    const t = document.createElement("template");
-    t.innerHTML = dayView(shown);
-    main.querySelector(".read").replaceWith(t.content.querySelector(".read"));
-    main.querySelectorAll("[data-lang]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.lang === lang));
-  }
-  if (b?.matches(".peek")) b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true");
-  if (b && "all" in b.dataset) {
-    const on = b.getAttribute("aria-pressed") !== "true";
+  if (b?.matches(".swap")) {
+    const box = b.closest("section"), on = b.getAttribute("aria-pressed") !== "true";
     b.setAttribute("aria-pressed", on);
-    b.textContent = on ? "收起全部中文" : "顯示全部中文";
-    main.querySelectorAll(".peek").forEach((x) => x.setAttribute("aria-expanded", on));
+    box.querySelector("[data-zh]").hidden = on;
+    box.querySelector("[data-en]").hidden = !on;
   }
-  if (b?.dataset.jump) jump(document.getElementById(b.dataset.jump));
+  if (b && "keys" in b.dataset) showKeys(main.querySelector(".keys").hidden);
+  if (b?.dataset.jump) { showKeys(false); jump(document.getElementById(b.dataset.jump)); }
 });
 // 串接圖：指到一篇論文時，標出與它相連的弧線與論文
 const trace = (e) => {

@@ -17,151 +17,29 @@
    "zh": "例子"
   },
   {
-   "en": "mistake",
-   "zh": "錯誤"
+   "en": "reliable",
+   "zh": "可靠的"
   },
   {
    "en": "explain",
    "zh": "解釋"
   },
   {
-   "en": "broke (break)",
-   "zh": "違反了（break 的過去式）"
+   "en": "broken",
+   "zh": "被違反的（break 的過去分詞）"
   },
   {
    "en": "evaluate",
    "zh": "評估"
   }
  ],
- "sections": [
-  {
-   "title": "The problem",
-   "lines": [
-    [
-     "AI systems are different from normal software.",
-     "AI 系統和一般軟體不同。"
-    ],
-    [
-     "Normal software does the same thing every time.",
-     "一般軟體每次都做一樣的事。"
-    ],
-    [
-     "An AI system can make mistakes.",
-     "AI 系統可能會犯錯。"
-    ],
-    [
-     "It can also change over time.",
-     "它也可能隨著時間改變。"
-    ],
-    [
-     "Designers had many ideas about good AI design.",
-     "對於好的 AI 設計，設計師有很多想法。"
-    ],
-    [
-     "But these ideas were in many different places.",
-     "但是這些想法散落在許多不同的地方。"
-    ]
-   ]
-  },
-  {
-   "title": "How they studied it",
-   "lines": [
-    [
-     "First, the team collected 168 design ideas.",
-     "首先，團隊收集了 168 個設計想法。"
-    ],
-    [
-     "They put similar ideas into groups.",
-     "他們把相似的想法分成一組。"
-    ],
-    [
-     "After many checks, they kept 18 guidelines.",
-     "經過多次檢查，他們留下 18 條準則。"
-    ],
-    [
-     "Then 49 design experts tested the guidelines.",
-     "接著，49 位設計專家測試了這些準則。"
-    ],
-    [
-     "The experts evaluated 20 AI products.",
-     "專家評估了 20 個 AI 產品。"
-    ],
-    [
-     "They looked for good examples and bad examples.",
-     "他們尋找好的例子和不好的例子。"
-    ]
-   ]
-  },
-  {
-   "title": "What they found",
-   "lines": [
-    [
-     "The experts found 785 examples.",
-     "專家找到了 785 個例子。"
-    ],
-    [
-     "In 313 examples, the product followed a guideline.",
-     "在 313 個例子裡，產品遵守了準則。"
-    ],
-    [
-     "In 277 examples, the product broke a guideline.",
-     "在 277 個例子裡，產品違反了準則。"
-    ],
-    [
-     "Many products did not explain their actions.",
-     "許多產品沒有解釋自己的行為。"
-    ],
-    [
-     "Many products did not say how well they work.",
-     "許多產品沒有說明自己做得多好。"
-    ],
-    [
-     "Users could not know when to trust the system.",
-     "使用者無法知道什麼時候該相信系統。"
-    ]
-   ]
-  },
-  {
-   "title": "What to be careful about",
-   "lines": [
-    [
-     "The study is from 2019.",
-     "這個研究是 2019 年的。"
-    ],
-    [
-     "AI products have changed a lot since then.",
-     "從那之後，AI 產品改變了很多。"
-    ],
-    [
-     "The experts were designers, not normal users.",
-     "這些專家是設計師，不是一般使用者。"
-    ],
-    [
-     "Some guidelines can also disagree with each other.",
-     "有些準則之間也可能互相衝突。"
-    ]
-   ]
-  },
-  {
-   "title": "What we can use",
-   "lines": [
-    [
-     "Tell users what the system can do.",
-     "告訴使用者系統能做什麼。"
-    ],
-    [
-     "Tell them how often it makes mistakes.",
-     "告訴他們系統多常犯錯。"
-    ],
-    [
-     "Make it easy to correct a mistake.",
-     "讓修正錯誤變得容易。"
-    ],
-    [
-     "Use the guidelines as a list to check your design.",
-     "把這些準則當成檢查設計的清單。"
-    ]
-   ]
-  }
- ]
+ "sections": {
+  "摘要": "This study collected 168 existing suggestions for designing AI products. After four stages of selection and testing, the authors produced 18 design guidelines that fit many kinds of AI products. One stage was a user study. In it, 49 HCI practitioners used the guidelines to check 20 products on the market. The results show that every guideline had related examples in the product categories they tested. However, some guidelines were often broken. The most common problems were explaining how reliable the system is and explaining why it acts the way it does.",
+  "研究背景與問題": "Traditional interface design assumes that a system behaves in a consistent and predictable way. AI systems do not fit this assumption. Their output contains errors, and their behavior changes with data and learning.\nThe HCI field has discussed this problem for more than twenty years. However, the suggestions are spread across academic papers, industry guides, and public articles. They repeat each other, and few of them were tested in a systematic way. The goal of this study is to build a set of guidelines that is general, practical, and tested with evidence.",
+  "研究方法": "The study has four stages:\n- **Collection**: The authors collected 168 suggestions from three kinds of sources: industry guides and product reviews, public articles, and academic papers. They used affinity diagramming to group the suggestions into 35 concepts. Then they removed concepts that were too vague, too specific to one situation, or not related to AI. This left 20 guidelines.\n- **Modified heuristic evaluation**: Eleven team members each spent about one hour checking an AI product. Together they covered 13 products or features. After they combined guidelines that overlapped, 20 guidelines became 18. They also rewrote each one as a short sentence that starts with a verb.\n- **User study**: 49 HCI practitioners evaluated 20 products in 10 categories. Two to six people evaluated each product. For each guideline, participants looked for examples that followed it or broke it. They rated the examples on a five-point scale, and they also rated how clear each guideline was.\n- **Expert review**: Eleven UX and HCI experts compared the wording before and after the changes.",
+  "研究結果": "**The final guidelines form four groups, based on the stage of use:**\n- First contact (G1–G2): Explain what the system can do and how well it can do it.\n- During interaction (G3–G6): Choose the right time to help based on context, show related information, follow social norms, and reduce bias.\n- When something goes wrong (G7–G11): Make the system easy to start, dismiss, and correct. Offer less help when the system is not sure. Explain why it acted that way.\n- Over time (G12–G18): Remember recent interactions, learn from behavior, change carefully, encourage detailed feedback, explain the results of user actions, give overall control, and tell users about changes.\n**The user study collected 785 valid examples**: 313 followed a guideline, 277 broke one, 89 were neutral, and 106 did not apply.\n- G1, G4, and G12 were followed well most often.\n- G2 (explain how well it works), G11 (explain why), and G17 (overall control) were relevant to the products but were often broken. Participants often could not find any explanation of the system's own behavior.\n- G3, G5, and G6 had the most \"does not apply\" answers. Participants said that the tested products rarely chose by themselves when to help.\n- The wording of G5 and G6 was the least clear. Participants felt that these are hard to judge without many different points of view.\nIn the expert review, the new wording was better than the old wording for every guideline except G15. However, five experts still found it hard to tell G1 and G2 apart.",
+  "討論與限制": "The authors believe that these guidelines are useful for heuristic evaluation and usability checks. Designers and model developers can also use them when they work together. The authors list these limits:\n- The guidelines are general, so they are less specific. They may not cover systems without a graphical interface. In fact, there were fewer examples for voice assistants, photo organizers, and activity trackers.\n- High-risk areas such as self-driving cars, surgery, and finance need their own guidelines.\n- Guidelines may conflict with each other. One example is G13 (learn from behavior) and G16 (explain the results of user actions).\n- The evaluators were HCI practitioners, and most of them came from the same company. They were not ordinary users.\n- A system that follows every guideline can still cause serious harm.\nNote: This study was published in 2019. The tested products included voice assistants, photo organizers, and activity trackers. The data in this study cannot tell us whether the guidelines also fit open-ended generative systems.",
+  "對設計實務的意涵": "G2, G11, and G17 were broken many times. This means that they are common gaps in practice, so a design review can check them first. The guidelines can also serve as a checklist for evaluating a prototype. However, designers should think about the context of use, because the 18 guidelines are not equally important in every product.\nInteraction designers should notice where the guidelines apply. The evidence in this study comes mainly from products with a graphical interface. In an immersive environment, the guidelines should be treated as ideas that still need testing.",
+  "與先前論文的串接": "This is the first paper in the collection, so there is no earlier paper to connect it to."
+ }
 }
