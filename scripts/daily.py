@@ -70,7 +70,7 @@ def title_key(title):
 
 
 def find_venue(*texts):
-    """從作者備註或期刊欄位認出會議；投稿中、延伸摘要、工作坊不算。"""
+    """從作者備註或期刊欄位認出會議。投稿中、延伸摘要、工作坊不算。"""
     text = " ".join(t for t in texts if t)
     if re.search(r"submitted|under review|workshop|extended abstract|\bEA\b", text, re.I):
         return None
@@ -101,7 +101,7 @@ def parse_arxiv(xml):
 
 
 def find_new(topic, seen):
-    """先找標明 CHI/UIST 的新論文；沒有才放寬到所有 cs.HC 新論文。"""
+    """先找標明 CHI/UIST 的新論文。沒有才放寬到所有 cs.HC 新論文。"""
     terms = " OR ".join(f'abs:"{t}"' for t in topic["terms"]) if topic else ""
     venues = " OR ".join(f"{f}:{v}" for v in CFG["venues"] for f in ("co", "jr"))
     oldest = (TODAY - dt.timedelta(days=CFG["new_within_days"])).isoformat()
@@ -129,7 +129,7 @@ def find_classic(topic, seen):
     rows = json.loads(http(url, headers={"x-api-key": key} if key else None)).get("data") or []
     pool = [r for r in rows if r.get("abstract") and r.get("title") and title_key(r["title"]) not in seen]
 
-    def readable(r):  # 能取得全文的優先；ACM 官網不開放程式讀取
+    def readable(r):  # 能取得全文的優先。ACM 官網不開放程式讀取
         pdf = (r.get("openAccessPdf") or {}).get("url") or ""
         return bool((r.get("externalIds") or {}).get("ArXiv")) or (pdf.startswith("https://") and "acm.org" not in pdf)
     pool = sorted(pool, key=lambda r: not readable(r))[:CFG["classic_pool"]]  # 同組內仍照引用數排
@@ -204,7 +204,8 @@ def ask(prompt):
         try:
             result = json.loads(text[text.index("{"):text.rindex("}") + 1])
             if isinstance(result, dict):
-                return result
+                # 網站不使用分號，模型漏改時在這裡補上
+                return json.loads(json.dumps(result, ensure_ascii=False).replace("；", "。"))
         except ValueError:
             pass
     raise RuntimeError("LLM 沒有回傳可用的 JSON")
@@ -252,7 +253,7 @@ def tidy(text):
 
 
 def full_text(paper):
-    """盡力取得全文；拿不到就回傳 None，導讀改以摘要為準。全文只在執行時使用，不存進 repo。"""
+    """盡力取得全文。拿不到就回傳 None，導讀改以摘要為準。全文只在執行時使用，不存進 repo。"""
     pdf = paper.get("pdf") or ""
     m = re.match(r"https://arxiv\.org/pdf/(.+)", pdf)
     if m:
@@ -378,7 +379,7 @@ def update_concepts(paper, draft, picked, concepts):
 {json.dumps(current, ensure_ascii=False)}
 </要更新的概念頁>
 
-已有內容的頁面要改寫整合，保留舊有論文的說法與連結；existing_body 是 null 的就新建。
+已有內容的頁面要改寫整合，保留舊有論文的說法與連結。existing_body 是 null 的就新建。
 只能連到這些概念：{", ".join(sorted(set(concepts) | {c['slug'] for c in picked}))}
 
 輸出 JSON：{{"pages": [{{"slug": "", "title": "", "title_en": "", "summary": "一句話", "body": "照規則四個小節的 markdown，不含 frontmatter"}}]}}""")

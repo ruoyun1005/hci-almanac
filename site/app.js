@@ -154,7 +154,7 @@ function linksView() {
       <svg width="${W}" height="${rows.length * ROW}" aria-hidden="true">${arcs}${rows.map((p, i) => `<circle data-k="${esc(p.key)}" cx="${X}" cy="${y(i)}" r="6"/>`).join("")}</svg>
       <ol>${rows.map((p) => `<li data-k="${esc(p.key)}"><a href="#/${p.date}">${esc(titleOf(p))}</a>
         <p>${meta(p)}，${p.date.slice(5).replace("-", "/")} 收錄</p>
-        ${related(p).length ? `<p class="rel">${related(p).map((r) => `${esc(r.relation)}《${esc(titleOf(paperOf(r.paper)))}》`).join("；")}</p>` : ""}</li>`).join("")}</ol>
+        ${related(p).length ? `<p class="rel">${related(p).map((r) => `${esc(r.relation)}《${esc(titleOf(paperOf(r.paper)))}》`).join("、")}</p>` : ""}</li>`).join("")}</ol>
     </div>
     <h2>研究發想</h2>
     ${ideas.length ? `<ul class="list ideas">${ideas.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.question)}</p>
@@ -167,29 +167,28 @@ function linksView() {
 
 const sources = (slug) => (data.backlinks[`concepts/${slug}`] || []).filter((t) => t.startsWith("papers/"));
 
-const conceptsView = () => `<section class="sheet page">
-    <h1>概念</h1>
-    <p class="intro">每個概念頁彙整多篇論文的證據，並隨新論文更新。</p>
-    <ul class="list concepts">${[...concepts].sort((a, b) => sources(b.slug).length - sources(a.slug).length)
-      .map((c) => `<li><a href="#/concepts/${esc(c.slug)}">${esc(c.title)}</a><p>${esc(c.summary)}</p><p class="count">${sources(c.slug).length} 篇論文</p></li>`).join("")}</ul>
-    <div class="upkeep">
-      <details><summary>知識庫檢查結果</summary><div class="prose">${data.lint ? markdown(data.lint) : "<p>每週日檢查一次，結果列於此處。</p>"}</div></details>
-      <details><summary>更新紀錄</summary><div class="prose">${markdown(data.log)}</div></details>
-    </div>
+// 左側清單，右側內容。手機上分成兩頁：先看清單，點選後看內容
+function conceptsView(slug) {
+  const list = [...concepts].sort((a, b) => sources(b.slug).length - sources(a.slug).length);
+  const c = concepts.find((k) => k.slug === slug) || list[0];
+  if (!c) return '<section class="sheet page"><h1>概念</h1><p class="empty">收錄第一篇論文後，概念會列於此處。</p></section>';
+  // 內文沒有寫到、但提及此概念的其他概念
+  const near = [...new Set(data.backlinks[`concepts/${c.slug}`] || [])]
+    .filter((t) => t.startsWith("concepts/") && t !== `concepts/${c.slug}` && !c.body.includes(`[[${t}`));
+  return `<section class="sheet split ${slug ? "picked" : ""}">
+    <nav class="terms" aria-label="所有概念"><div><h2>概念</h2><ul>${list.map((x) => `<li><a href="#/concepts/${esc(x.slug)}" ${x === c ? 'aria-current="page"' : ""}><b>${esc(x.title)}</b><small>${sources(x.slug).length} 篇論文</small></a></li>`).join("")}</ul></div></nav>
+    <article class="prose">
+      <a class="back" href="#/concepts">所有概念</a>
+      <h1>${esc(c.title)}</h1><p class="orig" lang="en">${esc(c.title_en)}</p>
+      ${markdown(c.body)}
+      ${near.length ? `<h2>提及此概念的概念</h2>${ul(near.map((t) => linkTo(t)))}` : ""}
+      ${c.updated ? `<p class="updated">最近更新 ${esc(c.updated.replaceAll("-", "/"))}</p>` : ""}
+    </article>
+  </section>
+  <section class="sheet page upkeep">
+    <details><summary>知識庫檢查結果</summary><div class="prose">${data.lint ? markdown(data.lint) : "<p>每週日檢查一次，結果列於此處。</p>"}</div></details>
+    <details><summary>更新紀錄</summary><div class="prose">${markdown(data.log)}</div></details>
   </section>`;
-
-function conceptView(c) {
-  const from = [...new Set(data.backlinks[`concepts/${c.slug}`] || [])];
-  const list = (kind) => ul(from.filter((t) => t.startsWith(kind)).map((t) => linkTo(t)));
-  return `<article class="sheet"><div class="read">
-    <div class="side"><dl class="facts">
-      ${fact("相關論文", list("papers/"))}
-      ${fact("提及此概念的概念", list("concepts/"))}
-      ${fact("最近更新", esc(c.updated))}
-      <dd><a href="#/concepts">所有概念</a></dd>
-    </dl></div>
-    <div class="prose"><h1>${esc(c.title)}</h1><p class="orig" lang="en">${esc(c.title_en)}</p><p>${esc(c.summary)}</p>${markdown(c.body)}</div>
-  </div></article>`;
 }
 
 /* ---------- 典藏 ---------- */
@@ -240,7 +239,7 @@ function render() {
     nav = "concepts";
     const c = concepts.find((k) => k.slug === b);
     name = c ? c.title : "概念";
-    view = c ? conceptView(c) : conceptsView();
+    view = conceptsView(c?.slug);
   } else {
     next = papers.find((p) => p.date === a) || latest;
     colour = next.date; name = titleOf(next); view = dayView(next);
@@ -269,7 +268,7 @@ function render() {
     on ? el.setAttribute("aria-current", "page") : el.removeAttribute("aria-current");
   });
   scrollTo(0, 0);
-  if (!first) main.focus({ preventScroll: true });
+  if (!first) (main.querySelector(".picked .terms [aria-current]") || main).focus({ preventScroll: true });
   if (next && b === "ideas") jump([...main.querySelectorAll(".prose h2")].find((h) => h.textContent === "研究發想"));
 }
 
