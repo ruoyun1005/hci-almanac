@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-25",
+  "title": "自動核准削弱監督，多工代理改變協作",
+  "items": [
+    {
+      "kind": "research",
+      "title": "核准自動化後的人類監督轉變",
+      "url": "https://arxiv.org/abs/2612.36092",
+      "source": "arXiv",
+      "theme": "human-ai",
+      "what": "研究分析 Claude Code 真實工作階段中的 88,787 項任務與逾 114 萬次工具呼叫，檢視開發者在預設模式與自動模式下的授權行為。結果顯示開發者極少拒絕檔案編輯請求，拒絕率約為 3.5%。當自動化分類器接替授權決策時，人類的實質介入形式產生明顯變化。",
+      "notes": [
+        {
+          "angle": "research",
+          "text": "本研究直接挑戰以彈出確認視窗作為人類監督機制的有效性，指出高核准率源於疲勞而非深思熟慮。"
+        },
+        {
+          "angle": "related",
+          "text": "呼應人與 AI 互動準則中關於使用者控制與錯誤預防的要求，顯示若確認介面缺乏有效情境資訊，設計規範往往流於形式。",
+          "paper": "2026-12-22-guidelines-for-human-ai-interaction"
+        },
+        {
+          "angle": "use",
+          "text": "開發 AI 代理人工作流程時，應避免仰賴頻繁的二元核准提示，改用操作回滾機制或非同步活動摘要。"
+        },
+        {
+          "angle": "caution",
+          "text": "資料來自單一終端環境工具的遙測紀錄，開發者在其他圖形化介面或高風險環境中的監督行為可能不同。"
+        }
+      ]
+    },
+    {
+      "kind": "research",
+      "title": "遞迴修改評估中的盲點共振",
+      "url": "https://arxiv.org/abs/2612.40127",
+      "source": "arXiv",
+      "theme": "research",
+      "what": "研究提出 SlopBench 測試基準，追蹤模型在 16 輪遞迴修改中的自我評價與人類偏好。結果發現評審模型在近百分之百的對比中判定深層修改後的文本更優，人類受試者卻強烈排斥該結果。",
+      "notes": [
+        {
+          "angle": "related",
+          "text": "呼應創意寫作評估研究中大型語言模型無法準確評估文字創意的結論，證實以模型作為評審容易陷入內部偏好偏差。",
+          "paper": "2026-12-25-art-or-artifice-large-language-models-and-the-fals"
+        },
+        {
+          "angle": "caution",
+          "text": "測試集中在開放式概念寫作，無法直接推論至具備明確二元驗證器如程式碼編譯的封閉任務。"
+        }
+      ]
+    },
+    {
+      "kind": "research",
+      "title": "智慧眼鏡操作中的視線轉換與過度依賴",
+      "url": "https://arxiv.org/abs/2612.40848",
+      "source": "CHI",
+      "theme": "immersive",
+      "what": "在 36 位受試者的實體組裝與調飲實驗中，研究團隊利用眼動追蹤分析穿戴智慧眼鏡時對 AI 建議的過度依賴行為。結果顯示，受試者在推薦物件與正確物件之間的視線切換率能有效區分出盲目遵從與批判性檢視。",
+      "notes": [
+        {
+          "angle": "related",
+          "text": "與 ChatMuse 利用注視特徵作為即時隱性回饋的做法互補，將視線訊號的應用從引導建議採納延伸至過度依賴偵測。",
+          "paper": "2026-12-24-chatmuse-supporting-in-person-small-group-conversa"
+        },
+        {
+          "angle": "use",
+          "text": "混合實境介面可根據使用者的視線注視停留或游移狀態，動態降低提示顯著性以強迫使用者自行確認環境。"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "title": "Dardo：本機全雙工語音桌面代理人",
+      "url": "https://github.com/manurueda/dardo",
+      "source": "Hacker News",
+      "theme": "human-ai",
+      "what": "以 Rust 重寫的開源桌面操作代理人，僅需 32 MB 執行檔搭配 481 MB 本機語音模型。它支援即時語音對話並能直接控制作業系統視窗與游標。",
+      "notes": [
+        {
+          "angle": "use",
+          "text": "可用於免手持輔助科技開發，或測試語音連續中斷與即時操作回饋的互動原型。"
+        },
+        {
+          "angle": "caution",
+          "text": "目前硬體綁定 Apple Silicon 與 macOS 14 以上版本，且跨多螢幕與複雜權限設定的相容性尚未充分驗證。"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "title": "Canvas Browser：無限畫布網頁瀏覽器",
+      "url": "https://news.ycombinator.com/item?id=50975131",
+      "source": "Hacker News",
+      "theme": "design",
+      "what": "將傳統分頁瀏覽轉化為無限平鋪畫布的實驗性瀏覽器。使用者點擊連結時可在來源頁面旁展開新視窗，視覺化保留探索路徑與資訊分支關係。",
+      "notes": [
+        {
+          "angle": "use",
+          "text": "適合作為文獻綜述、視覺靈感收集與非線性資料探索的使用者研究環境。"
+        },
+        {
+          "angle": "caution",
+          "text": "專案屬於個人早期實驗性質，記憶體消耗隨同時展開的網頁數量快速上升。"
+        }
+      ]
+    },
+    {
+      "kind": "repo",
+      "title": "microsoft/FreeHand",
+      "url": "https://github.com/microsoft/FreeHand",
+      "source": "GitHub",
+      "stars": 14594,
+      "lang": "Python",
+      "theme": "dev",
+      "what": "微軟開源的極簡代理人執行架構，捨棄預設的複雜工作流程與工具鏈。它僅提供單一命令列工具、約兩百字的系統提示以及上下文用量計數器，完全由前沿模型自行調度上下文與解題步驟。",
+      "notes": [
+        {
+          "angle": "research",
+          "text": "挑戰近年為代理人堆疊厚重中介軟體的系統設計傾向，檢驗前沿模型在原生工具下的問題解決極限。"
+        },
+        {
+          "angle": "caution",
+          "text": "高度依賴模型的推論自主性，若搭配能力較弱的模型可能導致死迴圈或高額 API 成本。"
+        }
+      ]
+    },
+    {
+      "kind": "repo",
+      "title": "wrong-nebula/sculta",
+      "url": "https://github.com/wrong-nebula/sculta",
+      "source": "GitHub",
+      "stars": 37893,
+      "lang": "Rust",
+      "theme": "immersive",
+      "what": "以純 Rust 編寫的 1.2 MB 輕量級 3D 邊界表示建模引擎，專為 AI 代理人設計。它提供命令列介面與 MCP 伺服器，可作為無介面 Blender 的替代方案直接產出幾何模型。",
+      "notes": [
+        {
+          "angle": "use",
+          "text": "適合整合至自主代理人管線中，自動由文字需求生成受控的參數化 3D 實體模型與 CAD 檔案。"
+        },
+        {
+          "angle": "caution",
+          "text": "相較於完整 DCC 軟體，其進階拓撲修整與複雜著色器烘焙功能仍在早期開發階段。"
+        }
+      ]
+    }
+  ]
+}

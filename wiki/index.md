@@ -6,16 +6,20 @@
 
 - [[concepts/agent-memory|代理人記憶]]：代理人儲存、評分與檢索過往經驗的機制。
 - [[concepts/believable-agents|可信代理人]]：行為在觀察者眼中合理且前後一致的虛擬角色。
+- [[concepts/creativity-support-tools|創意支援工具]]：協助人類進行發想、寫作、設計等創造性活動的互動系統與介面架構。
 - [[concepts/human-ai-guidelines|人與 AI 互動準則]]：針對輸出不確定、行為會改變的系統所提出的設計原則。
+- [[concepts/llm-evaluation|大型語言模型評估]]：檢驗大型語言模型在特定任務中的能力表現與評估可靠度的方法與框架。
 - [[concepts/mixed-reality-assistance|混合實境輔助]]：將協助資訊疊加於真實場景，支援進行中的現實活動。
 - [[concepts/proactive-agents|主動式 AI 代理人]]：不待使用者要求，自行判斷時機並提供協助的 AI 系統。
 
 ## 論文
 
+- 2026-12-25 [[papers/2026-12-25-art-or-artifice-large-language-models-and-the-fals|Art or Artifice? Large Language Models and the False Promise of Creativity]]：提出改編自托倫斯測驗的托倫斯創意寫作測驗（TTCW），包含 14 項二元指標。專家評估顯示模型生成故事通過率僅為專業作家的十分之一到三分之一，且模型無法準確評估創意寫作。
 - 2026-12-24 [[papers/2026-12-24-chatmuse-supporting-in-person-small-group-conversa|ChatMuse: Supporting In-Person Small-Group Conversation Experience with a Proactive Assistive AI Agent in Mixed Reality]]：以注視時間作為隱性回饋調整建議。六組中四組的建議採納程度顯著提高，工作負荷與易用性則無顯著差異。
 - 2026-12-23 [[papers/2026-12-23-generative-agents-interactive-simulacra-of-human|Generative Agents: Interactive Simulacra of Human Behavior]]：提出記憶流、反思、計畫三部分組成的架構。100 位受試者的比較中，完整架構的可信度高於所有消融版本。
 - 2026-12-22 [[papers/2026-12-22-guidelines-for-human-ai-interaction|Guidelines for Human-AI Interaction]]：由 168 項既有建議歸納出 18 條準則，並由 49 位從業者以 20 款產品驗證。「說明系統做得多好」與「解釋原因」是最常見的缺口。
 
 ## 電子報
 
+- 2026-12-25 自動核准削弱監督，多工代理改變協作（`wiki/news/2026-12-25.json`）
 - 2026-12-20 答錯過半，觀眾仍想繼續問（`wiki/news/2026-12-20.json`）
