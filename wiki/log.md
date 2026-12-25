@@ -13,3 +13,5 @@
 ## [2026-12-25] 收錄 | Art or Artifice? Large Language Models and the False Promise of Creativity（依據全文，2 個概念，串接 1 篇）
 
 ## [2026-12-25] 電子報 | 自動核准削弱監督，多工代理改變協作
+
+## [2026-12-26] 收錄 | asEars: Designing and Evaluating the User Experience of Wearable Assistive Devices for Single-Sided Deafness（依據全文，2 個概念，串接 0 篇）
