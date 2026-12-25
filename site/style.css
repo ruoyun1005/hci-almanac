@@ -247,6 +247,32 @@ details .prose h2 { font-size: 1rem; margin: .8rem 0 .2rem; }
 .rank a { font-weight: 800; }
 .rank b { color: var(--ink); }
 .rank span { color: var(--soft); font-size: .95rem; text-align: right; font-variant-numeric: tabular-nums; }
+/* 完整介紹 */
+.more { display: inline-block; margin-top: .7rem; font-weight: 700; }
+.lead-item .more { color: inherit; }
+.full { max-width: 46rem; }
+.full .up { display: inline-block; margin-bottom: .8rem; }
+.full h1 { margin-bottom: .4rem; }
+.full h2 { margin: 2rem 0 .4rem; }
+.full p + p { margin-top: .8rem; }
+.full .point { background: var(--fill); color: var(--on-fill); font-size: 1.15rem; font-weight: 700; line-height: 1.7; padding: 1.1rem 1.4rem; margin-top: 1.2rem; }
+.full :is(ol, ul) { margin: 0; padding-left: 1.5rem; }
+.quick { margin: 1.2rem 0 0; border-top: 1px solid var(--line); font-size: 1rem; line-height: 1.65; }
+.quick div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; border-bottom: 1px solid var(--line); padding: .5rem 0; }
+.quick dt { font-weight: 700; color: var(--ink); }
+.full li + li { margin-top: .5rem; }
+.full li::marker { color: var(--ink); font-weight: 700; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; margin-top: 2rem; border-block: 1px solid var(--line); padding: 1.2rem 0 1.4rem; }
+.full .sides h2 { margin-top: 0; }
+.open { display: inline-block; border: 2px solid var(--ink); padding: .3rem 1rem; margin-top: 1.1rem; font-weight: 700; text-decoration: none; }
+.open:hover { background: var(--fill); }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; border-top: 2px solid var(--ink); margin-top: 2rem; padding-top: 1rem; }
+.steps a { font-weight: 700; line-height: 1.5; }
+.steps a:last-child { text-align: right; }
+.steps small { display: block; font-size: .875rem; font-weight: 400; color: var(--soft); }
+.news .terms .inside h2 { margin-top: 1.6rem; }
+.inside b { font-weight: 400; line-height: 1.5; }
+.inside [aria-current] b { font-weight: 700; }
 .fine { font-size: .9rem; color: var(--soft); margin-top: 1.5rem; }
 
 @media (max-width: 52rem) {
@@ -266,6 +292,10 @@ details .prose h2 { font-size: 1rem; margin: .8rem 0 .2rem; }
   .split.news .terms a[aria-current] { background: var(--fill); color: var(--on-fill); }
   .split.news .terms a[aria-current] small { color: inherit; }
   .news-main { padding-top: 1.4rem; }
+  .inside { display: none; }
+  .sides { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .full h2 { margin-top: 1.6rem; }
+  .full .point { font-size: 1.05rem; padding: .9rem 1.1rem; }
   .pair, .lead-item dl { grid-template-columns: minmax(0, 1fr); }
   .news-main .item.lead-item { padding: 1.3rem 1.2rem 1.5rem; }
 }

@@ -160,28 +160,65 @@ const ANGLES = { use: "可以怎麼用", research: "研究意義", related: "相
 const slash = (iso) => iso.replaceAll("-", "/");
 const themeOf = (id) => data.themes.find((t) => t.id === id)?.label || "";
 
+const itemUrl = (x) => (x.article ? `href="#/news/${x.date}/${x.no}"` : `href="${safeUrl(x.url)}" target="_blank" rel="noopener"`);
+
 function newsItem(x, { lead = false, date = "" } = {}) {
   const from = [themeOf(x.theme), x.source, x.stars ? `${x.stars.toLocaleString()} 顆星` : "", date && slash(date)].filter(Boolean);
-  const notes = (x.notes || []).map((n) => {
+  // 總覽只負責讓人決定要不要點，有全文的項目留一個理由就好
+  const notes = (x.article && !lead ? (x.notes || []).slice(0, 1) : x.notes || []).map((n) => {
     const link = n.paper && paperOf(n.paper) ? ` ${linkTo(`papers/${n.paper}`)}` : "";
     return `<div><dt>${ANGLES[n.angle] || ""}</dt><dd>${esc(n.text)}${link}</dd></div>`;
   }).join("");
   return `<article class="item ${lead ? "lead-item" : ""}"><p class="src">${from.map(esc).join("，")}</p>
-    <h3><a href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
-    <p>${esc(x.what)}</p>${notes ? `<dl>${notes}</dl>` : ""}</article>`;
+    <h3><a ${itemUrl(x)}>${esc(x.title)}</a></h3>
+    <p>${esc(x.what)}</p>${notes ? `<dl>${notes}</dl>` : ""}
+    ${x.article ? `<a class="more" ${itemUrl(x)} aria-label="讀全文：${esc(x.title)}">讀全文</a>` : ""}</article>`;
 }
 
-const repoRank = (list) => `<ul class="rank">${list.map((x) => `<li><div><a href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a><p>${esc(x.what)}</p>
+const repoRank = (list) => `<ul class="rank">${list.map((x) => `<li><div><a ${itemUrl(x)}>${esc(x.title)}</a><p>${esc(x.what)}</p>
   ${(x.notes || []).map((n) => `<p class="src"><b>${ANGLES[n.angle] || ""}</b> ${esc(n.text)}</p>`).join("")}</div>
   <span>${x.stars ? `${x.stars.toLocaleString()} 顆星` : ""}${x.lang ? `<br>${esc(x.lang)}` : ""}</span></li>`).join("")}</ul>`;
 
-function newsView(key) {
+const FACTS = { venue: "發表", people: "參與者", method: "做法", cost: "費用與授權", needs: "需要什麼", stage: "成熟度", tested: "實測" };
+
+// 一則一頁的完整介紹。論文讀到研究問題為止，工具讀到動手試試為止
+function newsArticle(issue, x) {
+  const a = x.article, paper = x.kind === "research";
+  const paras = (s) => s.split("\n").map((t) => `<p>${esc(t)}</p>`).join("");
+  const items = (list, tag) => `<${tag}>${list.map((s) => `<li>${esc(s)}</li>`).join("")}</${tag}>`;
+  const from = [themeOf(x.theme), x.source, x.stars ? `${x.stars.toLocaleString()} 顆星` : "", slash(issue.date)].filter(Boolean);
+  const near = (x.notes || []).filter((n) => n.paper && paperOf(n.paper));
+  const [prev, next] = [issue.items.slice(0, x.no - 1).reverse(), issue.items.slice(x.no)].map((list) => list.find((y) => y.article));
+  const step = (y, label) => (y ? `<a href="#/news/${issue.date}/${y.no}"><small>${label}</small>${esc(y.title)}</a>` : "<span></span>");
+  return `<article class="full">
+    <a class="up" href="#/news/${issue.date}">回到第 ${data.news.indexOf(issue) + 1} 期</a>
+    <h1>${phrase(x.title)}</h1><p class="src">${from.map(esc).join("，")}</p>
+    <p class="point">${esc(a.point)}</p>
+    <dl class="quick">${Object.entries(a.facts).map(([k, v]) => `<div><dt>${FACTS[k] || ""}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    <a class="open" href="${safeUrl(x.url)}" target="_blank" rel="noopener">${paper ? "開啟論文" : x.source === "GitHub" ? "開啟 GitHub 專案" : x.url.startsWith("https://news.ycombinator.com/") ? "開啟討論串" : "開啟官網"}</a>
+    <h2>${paper ? "想解決什麼" : "它是什麼"}</h2>${paras(a.what)}
+    ${paper ? `<h2>發現了什麼</h2>${paras(a.found)}
+    <h2>可以信到什麼程度</h2>${paras(a.limit)}
+    <h2>對互動設計的啟發</h2>${paras(a.view)}
+    <h2>可以接著問的問題</h2>${items(a.questions, "ul")}`
+    : `<div class="sides"><section><h2>適合用在</h2>${paras(a.fit)}</section><section><h2>先不要用在</h2>${paras(a.unfit)}</section></div>
+    <h2>動手試試</h2>${items(a.steps, "ol")}
+    <h2>對互動設計的啟發</h2>${paras(a.view)}`}
+    ${near.length ? `<h2>相關論文</h2>${near.map((n) => `<p>${linkTo(`papers/${n.paper}`)}：${esc(n.text)}</p>`).join("")}` : ""}
+    <p class="fine">由 AI 依據 ${esc(a.basis)} 整理，未經實測。安裝或引用前請核對原始來源。</p>
+    <nav class="steps" aria-label="同一期的其他內容">${step(prev, "上一則")}${step(next, "下一則")}</nav>
+  </article>`;
+}
+
+function newsView(key, no) {
+  data.news.forEach((n) => n.items.forEach((x, i) => Object.assign(x, { date: n.date, no: i + 1 })));
   const all = [...data.news].reverse();
   if (!all.length) return '<section class="sheet page"><h1>電子報</h1><p class="empty">第一期會在下週一出刊。</p></section>';
-  const every = all.flatMap((n) => n.items.map((x) => ({ ...x, date: n.date })));
+  const every = all.flatMap((n) => n.items);
   const theme = data.themes.find((t) => t.id === key);
   const issue = all.find((n) => n.date === key) || all[0];
   const mode = theme ? "theme" : key === "repos" || key === "all" ? key : "issue";
+  const open = mode === "issue" && issue.items.find((x) => x.article && x.no === +no);
   const here = (on) => (on ? 'aria-current="page"' : "");
   const link = (href, label, count, on) => `<li><a href="#/news${href}" ${here(on)}><b>${label}</b>${count ? `<small>${count}</small>` : ""}</a></li>`;
   const repos = every.filter((x) => x.kind === "repo").sort((a, b) => b.date.localeCompare(a.date) || (b.stars || 0) - (a.stars || 0));
@@ -193,6 +230,8 @@ function newsView(key) {
     body = `<h1>開源專案</h1><p class="intro">收錄當時的星數，新的在前。</p>${repoRank(repos)}`;
   } else if (mode === "all") {
     body = `<h1>歷期電子報</h1><ul class="list">${all.map((n) => `<li><a href="#/news/${n.date}">${esc(n.title)}</a><p>第 ${data.news.indexOf(n) + 1} 期，${slash(n.date)}，${n.items.length} 則</p></li>`).join("")}</ul>`;
+  } else if (open) {
+    body = newsArticle(issue, open);
   } else {
     const [lead, ...rest] = issue.items;
     const hot = rest.filter((x) => x.kind === "repo");
@@ -204,7 +243,8 @@ function newsView(key) {
   }
   return `<section class="sheet split news">
     <nav class="terms" aria-label="電子報分類"><div>
-      <h2>電子報</h2><ul>${link("", "最新一期", "", mode === "issue" && issue === all[0])}${link("/all", "歷期", `${all.length} 期`, mode === "all" || (mode === "issue" && issue !== all[0]))}</ul>
+      <h2>電子報</h2><ul>${link("", "最新一期", "", mode === "issue" && issue === all[0] && !open)}${link("/all", "歷期", `${all.length} 期`, mode === "all" || (mode === "issue" && issue !== all[0] && !open))}</ul>
+      ${mode === "issue" ? `<div class="inside"><h2>${issue === all[0] ? "本期內容" : `第 ${data.news.indexOf(issue) + 1} 期內容`}</h2><ul>${issue.items.filter((x) => x.article).map((x) => link(`/${x.date}/${x.no}`, esc(x.title), "", x === open)).join("")}</ul></div>` : ""}
       <h2>依主題看</h2><ul>${data.themes.map((t) => link(`/${t.id}`, esc(t.label), `${every.filter((x) => x.theme === t.id).length} 則`, theme === t)).join("")}</ul>
       <h2>排行</h2><ul>${link("/repos", "開源專案", `${repos.length} 個`, mode === "repos")}</ul>
     </div></nav>
@@ -310,13 +350,15 @@ const archiveView = () => `<section class="sheet page">
 /* ---------- 路由 ---------- */
 
 function render() {
-  const [a, b] = location.hash.replace(/^#\/?/, "").split("/");
+  const [a, b, c3] = location.hash.replace(/^#\/?/, "").split("/");
   const latest = papers.at(-1);
   let view, nav = "day", colour = today(), next = null, name;
   if (a === "links") {
     nav = "links"; name = "論文串接"; view = linksView();
   } else if (a === "news") {
-    nav = "news"; name = data.news.find((n) => n.date === b)?.title || "電子報"; view = newsView(b);
+    nav = "news";
+    const issue = data.news.find((n) => n.date === b), item = issue?.items[c3 - 1];
+    name = (item?.article ? item.title : issue?.title) || "電子報"; view = newsView(b, c3);
   } else if (a === "archive") {
     nav = "archive"; name = "典藏"; view = archiveView();
   } else if (a === "concepts") {

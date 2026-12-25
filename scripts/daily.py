@@ -283,6 +283,27 @@ def full_text(paper):
     return None
 
 
+def read_source(item):
+    """取得電子報項目的原文，回傳 (文字, 依據)。讀不到就回傳 (None, None)。"""
+    url = item["url"]
+    try:
+        if m := re.match(r"https://arxiv\.org/abs/(.+)", url):
+            return (full_text({"pdf": f"https://arxiv.org/pdf/{m.group(1)}"}) or "")[:50_000] or None, "論文全文"
+        if m := re.match(r"https://github\.com/([\w.-]+/[\w.-]+)", url):
+            token = os.environ.get("GITHUB_TOKEN")
+            text = http(f"https://api.github.com/repos/{m.group(1)}/readme", tries=2, headers={
+                "Accept": "application/vnd.github.raw+json", **({"Authorization": f"Bearer {token}"} if token else {})})
+            return text[:25_000] or None, "GitHub 說明文件"
+        parser = PageText()
+        parser.feed(http(url, tries=2, timeout=30)[:1_000_000])
+        text = tidy("".join(parser.out))
+        basis = "Hacker News 貼文" if url.startswith("https://news.ycombinator.com/") else "官方網站"
+        return (text[:15_000], basis) if len(text) > 400 else (None, None)
+    except Exception as e:  # 外部網站什麼狀況都有，讀不到就只留短介紹
+        print(f"讀取失敗 {url}：{e}")
+        return None, None
+
+
 SECTIONS = (("摘要", "summary"), ("研究背景與問題", "background"), ("研究方法", "method"),
             ("研究結果", "results"), ("討論與限制", "discussion"), ("對設計實務的意涵", "implications"))
 FIELDS = ("title_zh", "question", "contribution") + tuple(f for _, f in SECTIONS)
@@ -552,7 +573,7 @@ def newsletter():
         print("::warning::沒有設定 LLM_API_KEY，略過電子報")
         return
     try:
-        issue = news.publish(CFG, TODAY, http, parse_arxiv, ask)
+        issue = news.publish(CFG, TODAY, http, parse_arxiv, ask, read_source)
     except (RuntimeError, KeyError, ValueError, TypeError, AttributeError, ET.ParseError) as e:
         print(f"::warning::電子報出刊失敗，明天會再試：{e}")
         return
