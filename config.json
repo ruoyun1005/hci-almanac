@@ -1,17 +1,72 @@
 {
   "timezone": "Asia/Taipei",
+  "push_at": "07:00",
   "venues": ["CHI", "UIST"],
-  "topics": [
+  "focus_days": "一二四五",
+  "focus_topics": [
     {
-      "id": "immersive",
-      "label": "沉浸式與互動體驗",
-      "terms": ["virtual reality", "augmented reality", "mixed reality", "extended reality", "haptics", "tangible", "spatial interaction", "interactive installation"]
+      "id": "xr-haptics",
+      "label": "XR 觸覺回饋",
+      "terms": ["haptic", "haptics", "force feedback", "tactile", "vibrotactile", "electrotactile"],
+      "with": ["virtual reality", "augmented reality", "mixed reality", "VR", "XR", "virtual object", "virtual environment"],
+      "venues": ["IEEE VR", "ISMAR"]
     },
+    {
+      "id": "xr-ai",
+      "label": "XR 與 AI",
+      "terms": ["LLM", "language model", "generative AI", "AI agent", "AI assistant", "conversational agent", "machine learning"],
+      "with": ["virtual reality", "augmented reality", "mixed reality", "extended reality", "VR", "XR", "smart glasses"]
+    },
+    {
+      "id": "hri",
+      "label": "人與機器人互動",
+      "terms": ["human-robot", "social robot", "telepresence robot", "robot teleoperation", "robotic arm"],
+      "venues": ["HRI"]
+    }
+  ],
+  "other_topics": [
     {
       "id": "human-ai",
       "label": "人與 AI 互動",
-      "terms": ["human-AI", "conversational agent", "generative AI", "large language model", "mixed-initiative", "intelligent user interface", "AI assistant"]
+      "terms": ["human-AI", "conversational agent", "generative AI", "mixed-initiative", "AI assistant"]
+    },
+    {
+      "id": "creativity",
+      "label": "設計與創作工具",
+      "terms": ["creativity support", "design tool", "designers", "prototyping", "authoring tool", "sketching"]
+    },
+    {
+      "id": "tangible",
+      "label": "實體互動與數位製造",
+      "terms": ["tangible", "digital fabrication", "shape-changing", "wearable", "interactive installation", "smart textile"]
+    },
+    {
+      "id": "accessibility",
+      "label": "無障礙",
+      "terms": ["accessibility", "blind", "low vision", "deaf", "assistive technology", "older adults"]
+    },
+    {
+      "id": "visualization",
+      "label": "資料視覺化",
+      "terms": ["data visualization", "visual analytics", "information visualization", "data storytelling"]
+    },
+    {
+      "id": "wellbeing",
+      "label": "健康、學習與社群",
+      "terms": ["mental health", "wellbeing", "education", "social media", "online community", "games"]
     }
+  ],
+  "reading_list": [
+    { "id": "ARXIV:2407.01161", "topic": "xr-ai" },
+    { "id": "ARXIV:2605.04585", "topic": "hri" },
+    { "id": "DOI:10.1145/3830398.3830526", "topic": "xr-haptics" },
+    { "id": "DOI:10.1145/3491102.3517489", "topic": "xr-haptics" },
+    { "id": "DOI:10.1145/3526113.3545677", "topic": "xr-haptics" },
+    { "id": "DOI:10.1145/3544548.3581092", "topic": "xr-haptics" },
+    { "id": "DOI:10.1145/3491102.3501971", "topic": "xr-haptics" },
+    { "id": "DOI:10.1145/3411764.3445262", "topic": "xr-haptics" },
+    { "id": "DOI:10.1145/3411764.3445285", "topic": "xr-haptics" },
+    { "id": "DOI:10.1145/3290605.3300450", "topic": "xr-haptics" }
   ],
   "new_within_days": 365,
   "classic_min_age_years": 3,
@@ -22,15 +77,17 @@
   },
   "news": {
     "themes": [
+      { "id": "haptics", "label": "觸覺回饋" },
       { "id": "immersive", "label": "沉浸式與 3D" },
+      { "id": "hri", "label": "機器人互動" },
       { "id": "human-ai", "label": "人與 AI 互動" },
       { "id": "design", "label": "設計與創作" },
       { "id": "dev", "label": "開源與寫程式" },
       { "id": "research", "label": "研究輔助" }
     ],
-    "hn_queries": ["AI", "design", "agent", "3D", "VR", "animation", "canvas", "editor", "research"],
+    "hn_queries": ["AI", "design", "agent", "3D", "VR", "robot", "haptic", "animation", "canvas", "editor", "research"],
     "hn_min_points": 10,
-    "github_topics": ["human-computer-interaction", "webxr", "generative-ui", "design-tools", "figma", "creative-coding", "ai-agents", "claude-code", "3d", "user-research"],
+    "github_topics": ["human-computer-interaction", "haptics", "human-robot-interaction", "robotics", "openxr", "webxr", "generative-ui", "design-tools", "figma", "creative-coding", "ai-agents", "claude-code", "3d", "user-research"],
     "github_min_stars": 100,
     "github_max_age_days": 45
   }

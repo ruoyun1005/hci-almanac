@@ -28,7 +28,21 @@ import news
 from wikilib import RAW, ROOT, WIKI, links, pages, raw_papers, read_page, write_page
 
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
-TODAY = dt.datetime.now(ZoneInfo(CFG["timezone"])).date()
+ZONE = ZoneInfo(CFG["timezone"])
+SCHEDULED = os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+
+
+def target_day(now, dates):
+    """這次要準備哪一天的論文。排程在前一晚先做好隔天的，因為 GitHub 常常晚好幾個小時才啟動。"""
+    if os.environ.get("PAPER_DATE"):  # 同一次執行的前一步已經決定了
+        return dt.date.fromisoformat(os.environ["PAPER_DATE"])
+    today = now.date()
+    if SCHEDULED and now.hour >= 12 and today.isoformat() in dates:
+        return today + dt.timedelta(days=1)
+    return today
+
+
+TODAY = target_day(dt.datetime.now(ZONE), {p["date"] for p in raw_papers()})
 VENUE_FULL = {  # Semantic Scholar 使用的會議全名
     "CHI": "International Conference on Human Factors in Computing Systems",
     "UIST": "ACM Symposium on User Interface Software and Technology",
@@ -78,7 +92,8 @@ def find_venue(*texts):
     text = " ".join(t for t in texts if t)
     if re.search(r"submitted|under review|workshop|extended abstract|\bEA\b", text, re.I):
         return None
-    m = re.search(r"\b(" + "|".join(CFG["venues"]) + r")\b", text)
+    names = CFG["venues"] + [v for t in CFG["focus_topics"] + CFG["other_topics"] for v in t.get("venues", [])]
+    m = re.search(r"\b(" + "|".join(names) + r")\b", text)
     return m.group(1) if m else None
 
 
@@ -105,43 +120,34 @@ def parse_arxiv(xml):
 
 
 def find_new(topic, seen):
-    """先找標明 CHI/UIST 的新論文。沒有才放寬到所有 cs.HC 新論文。"""
-    terms = " OR ".join(f'abs:"{t}"' for t in topic["terms"]) if topic else ""
-    venues = " OR ".join(f"{f}:{v}" for v in CFG["venues"] for f in ("co", "jr"))
+    """先找 CHI/UIST 的新論文，再找這個主題的專門會議，最後才放寬到所有 cs.HC 新論文。"""
+    either = lambda field, words: "(" + " OR ".join(f'{field}:"{w}"' for w in words) + ")"
+    base = ["cat:cs.HC"] + [either("abs", topic[k]) for k in ("terms", "with") if topic and k in topic]
     oldest = (TODAY - dt.timedelta(days=CFG["new_within_days"])).isoformat()
-    for need_venue in (True, False):
-        query = "cat:cs.HC" + (f" AND ({terms})" if terms else "") + (f" AND ({venues})" if need_venue else "")
+    for venues in (CFG["venues"], topic and topic.get("venues"), []):
+        if venues is None:
+            continue
+        place = [f"({either('co', venues)} OR {either('jr', venues)})"] if venues else []
+        query = " AND ".join(base + place)
         url = "https://export.arxiv.org/api/query?" + urllib.parse.urlencode({
             "search_query": query, "sortBy": "submittedDate", "sortOrder": "descending", "max_results": 100})
         for p in parse_arxiv(http(url)):
-            if p["published"] >= oldest and title_key(p["title"]) not in seen and (p["venue"] or not need_venue):
+            if p["published"] >= oldest and title_key(p["title"]) not in seen and (p["venue"] in venues or not venues):
                 return p
         time.sleep(3)  # arXiv 要求連續查詢至少間隔 3 秒
     return None
 
 
-def find_classic(topic, seen):
-    """CHI/UIST 被引用最多、還沒讀過的前幾篇裡挑一篇。"""
-    terms = topic["terms"] if topic else [t for x in CFG["topics"] for t in x["terms"]]
-    url = "https://api.semanticscholar.org/graph/v1/paper/search/bulk?" + urllib.parse.urlencode({
-        "query": " | ".join(f'"{t}"' for t in terms),
-        "venue": ",".join(VENUE_FULL[v] for v in CFG["venues"]),
-        "year": f"-{TODAY.year - CFG['classic_min_age_years']}",
-        "sort": "citationCount:desc",
-        "fields": "title,authors,year,venue,abstract,citationCount,externalIds,url,openAccessPdf"})
-    key = os.environ.get("S2_API_KEY")
-    rows = json.loads(http(url, headers={"x-api-key": key} if key else None)).get("data") or []
-    pool = [r for r in rows if r.get("abstract") and r.get("title") and title_key(r["title"]) not in seen]
+S2_FIELDS = "title,authors,year,venue,abstract,citationCount,externalIds,url,openAccessPdf"
 
-    def readable(r):  # 能取得全文的優先。ACM 官網不開放程式讀取
-        pdf = (r.get("openAccessPdf") or {}).get("url") or ""
-        return bool((r.get("externalIds") or {}).get("ArXiv")) or (pdf.startswith("https://") and "acm.org" not in pdf)
-    pool = sorted(pool, key=lambda r: not readable(r))[:CFG["classic_pool"]]  # 同組內仍照引用數排
-    if any(map(readable, pool)):
-        pool = list(filter(readable, pool))
-    if not pool:
-        return None
-    r = random.Random(TODAY.isoformat()).choice(pool)
+
+def ask_s2(url):
+    key = os.environ.get("S2_API_KEY")
+    return json.loads(http(url, headers={"x-api-key": key} if key else None))
+
+
+def from_s2(r):
+    """把 Semantic Scholar 的一筆資料整理成論文紀錄。"""
     doi = (r.get("externalIds") or {}).get("DOI")
     short = {v: k for k, v in VENUE_FULL.items()}
     arxiv = (r.get("externalIds") or {}).get("ArXiv")
@@ -160,17 +166,77 @@ def find_classic(topic, seen):
     }
 
 
+def find_listed(papers, seen):
+    """config.json 的 reading_list 裡下一篇還沒讀的。查不到的先跳過，下次再試。"""
+    done = {p.get("list_id") for p in papers}
+    for item in CFG.get("reading_list", []):
+        if item["id"] in done:
+            continue
+        try:
+            r = ask_s2(f"https://api.semanticscholar.org/graph/v1/paper/{item['id']}?fields={S2_FIELDS}")
+        except (RuntimeError, json.JSONDecodeError) as e:
+            print(f"::warning::書單 {item['id']} 查詢失敗，先跳過：{e}")
+            continue
+        if r.get("title") and r.get("abstract") and title_key(r["title"]) not in seen:
+            kind = "classic" if (r.get("year") or TODAY.year) <= TODAY.year - CFG["classic_min_age_years"] else "new"
+            return {"kind": kind, "topic": item["topic"], "list_id": item["id"], **from_s2(r)}
+    return None
+
+
+def find_classic(topic, seen):
+    """CHI/UIST 被引用最多、還沒讀過的前幾篇裡挑一篇。"""
+    either = lambda words: "(" + " | ".join(f'"{w}"' for w in words) + ")"
+    query = " | ".join("(" + " + ".join(either(t[k]) for k in ("terms", "with") if k in t) + ")"
+                       for t in ([topic] if topic else CFG["other_topics"]))
+    url = "https://api.semanticscholar.org/graph/v1/paper/search/bulk?" + urllib.parse.urlencode({
+        "query": query,
+        "venue": ",".join(VENUE_FULL[v] for v in CFG["venues"]),
+        "year": f"-{TODAY.year - CFG['classic_min_age_years']}",
+        "sort": "citationCount:desc",
+        "fields": S2_FIELDS})
+    rows = ask_s2(url).get("data") or []
+    pool = [r for r in rows if r.get("abstract") and r.get("title") and title_key(r["title"]) not in seen]
+
+    def readable(r):  # 能取得全文的優先。ACM 官網不開放程式讀取
+        pdf = (r.get("openAccessPdf") or {}).get("url") or ""
+        return bool((r.get("externalIds") or {}).get("ArXiv")) or (pdf.startswith("https://") and "acm.org" not in pdf)
+    pool = sorted(pool, key=lambda r: not readable(r))[:CFG["classic_pool"]]  # 同組內仍照引用數排
+    if any(map(readable, pool)):
+        pool = list(filter(readable, pool))
+    if not pool:
+        return None
+    r = random.Random(TODAY.isoformat()).choice(pool)
+    return from_s2(r)
+
+
+def save_pick(paper):
+    slug = re.sub(r"[^a-z0-9]+", "-", paper["title"].lower())[:50].strip("-") or "paper"
+    RAW.mkdir(parents=True, exist_ok=True)
+    (RAW / f"{TODAY}-{slug}.json").write_text(
+        json.dumps({"date": TODAY.isoformat(), **paper}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"今天的論文：{paper['title']}")
+    return True
+
+
 def pick():
-    """今天還沒選就選一篇。新論文和經典輪流，兩個主題每兩天換一次。"""
+    """今天還沒選就選一篇。主軸日先讀完 reading_list，再輪流讀 focus_topics。其他日子讀 other_topics。
+
+    兩組各自輪流：同一個主題讀一篇新的、一篇經典，再換下一個。
+    """
     papers = raw_papers()
     if any(p["date"] == TODAY.isoformat() for p in papers):
         print("今天已經選過了")
         return False
     seen = {title_key(p["title"]) for p in papers}
-    kind = "classic" if papers and papers[-1]["kind"] == "new" else "new"
-    topics = CFG["topics"]
-    first = len(papers) // 2 % len(topics)
-    order = topics[first:] + topics[:first] + [None]  # None：兩個主題都找不到時放寬到全領域
+    focus = "一二三四五六日"[TODAY.weekday()] in CFG["focus_days"]
+    topics = CFG["focus_topics"] if focus else CFG["other_topics"]
+    if focus and (paper := find_listed(papers, seen)):
+        return save_pick(paper)
+    main = {t["id"] for t in CFG["focus_topics"]}
+    group = [p for p in papers if (p["topic"] in main) == focus]
+    kind = "classic" if group and group[-1]["kind"] == "new" else "new"
+    first = len(group) // 2 % len(topics)
+    order = topics[first:] + topics[:first] + [None]  # None：這一組都找不到時放寬到全領域
     finders = {"new": find_new, "classic": find_classic}
     other = "new" if kind == "classic" else "classic"
     for k in (kind, other):
@@ -181,13 +247,7 @@ def pick():
                 print(f"::warning::{k} 來源失敗，改試另一個來源：{e}")
                 break
             if paper:
-                slug = re.sub(r"[^a-z0-9]+", "-", paper["title"].lower())[:50].strip("-") or "paper"
-                record = {"date": TODAY.isoformat(), "kind": k, "topic": topic["id"] if topic else "hci", **paper}
-                RAW.mkdir(parents=True, exist_ok=True)
-                (RAW / f"{TODAY}-{slug}.json").write_text(
-                    json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                print(f"今天的論文：{paper['title']}")
-                return True
+                return save_pick({"kind": k, "topic": topic["id"] if topic else "hci", **paper})
     raise SystemExit("兩個來源都找不到論文。通常是來源暫時限流，稍後重跑即可。")
 
 
@@ -584,6 +644,9 @@ def newsletter():
 
 
 def run():
+    if os.environ.get("GITHUB_ENV"):
+        with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+            f.write(f"PAPER_DATE={TODAY}\n")
     picked = pick()
     output("picked", picked)
     if os.environ.get("LLM_API_KEY"):
@@ -607,6 +670,16 @@ def run():
     reindex()
 
 
+def push(msg):
+    """送到 ntfy。排程執行時交給 ntfy 在指定時間送達，手動執行或已經過了時間就立刻送。"""
+    now = dt.datetime.now(ZONE)
+    at = dt.datetime.combine(TODAY, dt.time.fromisoformat(CFG["push_at"]), ZONE)
+    if SCHEDULED and at - now > dt.timedelta(minutes=1):
+        msg["delay"] = str(int(at.timestamp()))
+    http("https://ntfy.sh/", msg)
+    print(f"已交給 ntfy，{at:%m/%d %H:%M} 送達" if "delay" in msg else "已推播")
+
+
 def notify():
     topic = os.environ.get("NTFY_TOPIC")
     today = [p for p in raw_papers() if p["date"] == TODAY.isoformat()]
@@ -621,8 +694,7 @@ def notify():
         msg["message"] += f"\n與 {len(note['related'])} 篇先前論文相關"
     if os.environ.get("SITE_URL"):
         msg["click"] = f"{os.environ['SITE_URL'].rstrip('/')}/#/{p['date']}"
-    http("https://ntfy.sh/", msg)
-    print("已推播")
+    push(msg)
 
 
 def notify_news():
@@ -635,8 +707,7 @@ def notify_news():
     msg = {"topic": topic, "title": f"HCI 電子報：{n['title']}", "message": f"{n['items'][0]['title']}\n本期 {len(n['items'])} 則"}
     if os.environ.get("SITE_URL"):
         msg["click"] = f"{os.environ['SITE_URL'].rstrip('/')}/#/news/{n['date']}"
-    http("https://ntfy.sh/", msg)
-    print("已推播電子報")
+    push(msg)
 
 
 if __name__ == "__main__":

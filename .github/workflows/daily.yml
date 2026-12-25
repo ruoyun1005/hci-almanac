@@ -2,7 +2,9 @@ name: 每日論文
 
 on:
   schedule:
-    - cron: "17 3 * * *" # UTC 3:17 = 台灣上午 11:17
+    # 台灣時間前一晚 18:23 起，每兩小時一次到凌晨 2:23。第一次成功後，後面的就不會再選
+    # 推播由 ntfy 在 config.json 的 push_at 送出，所以 GitHub 晚啟動也沒關係
+    - cron: "23 10-18/2 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -57,7 +59,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add raw wiki
           git diff --cached --quiet && exit 0
-          git commit -m "每日論文 $(TZ=Asia/Taipei date +%F)"
+          git commit -m "每日論文 $PAPER_DATE"
           git pull --rebase origin main
           git push origin HEAD:main
 

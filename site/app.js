@@ -351,7 +351,8 @@ const archiveView = () => `<section class="sheet page">
 
 function render() {
   const [a, b, c3] = location.hash.replace(/^#\/?/, "").split("/");
-  const latest = papers.at(-1);
+  // 隔天的論文前一晚就準備好了，首頁等到當天才換
+  const latest = papers.filter((p) => p.date <= today()).at(-1) || papers.at(-1);
   let view, nav = "day", colour = today(), next = null, name;
   if (a === "links") {
     nav = "links"; name = "論文串接"; view = linksView();
@@ -388,6 +389,7 @@ function render() {
   const first = shown === undefined;
   shown = next;
   document.body.dataset.tone = tone(colour);
+  paintBar();
   document.title = `${name}｜每日一篇 HCI`;
   document.querySelectorAll("header nav a").forEach((el) => {
     const on = el.dataset.nav === nav && (nav !== "day" || next === latest);
@@ -463,6 +465,26 @@ addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") go(papers.indexOf(shown) - 1);
   if (e.key === "ArrowRight") go(papers.indexOf(shown) + 1);
 });
+
+/* ---------- 深色模式 ---------- */
+
+const themeButton = document.querySelector(".theme");
+const system = matchMedia("(prefers-color-scheme: dark)");
+const paintBar = () => { document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue("--ground").trim(); };
+function setTheme(name) {
+  document.documentElement.dataset.theme = name;
+  themeButton.setAttribute("aria-pressed", name === "dark");
+  paintBar();
+}
+const saved = () => { try { return localStorage.getItem("theme"); } catch { return null; } };
+themeButton.addEventListener("click", () => {
+  const name = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  // 選的和系統一樣就不記，之後繼續跟著系統走
+  try { (name === "dark") === system.matches ? localStorage.removeItem("theme") : localStorage.setItem("theme", name); } catch { /* 無法儲存時只影響這一次 */ }
+  setTheme(name);
+});
+system.addEventListener("change", () => saved() || setTheme(system.matches ? "dark" : "light"));
+setTheme(document.documentElement.dataset.theme);
 
 fetch("data.json", { cache: "no-cache" })
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
