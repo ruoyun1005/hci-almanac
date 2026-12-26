@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-27",
+  "kind": "new",
+  "topic": "tangible",
+  "title": "GazeField: Fast In-Session Eye-Tracking Realignment for AI Glasses via Natural Head Motion and a Personalized Gaze Template",
+  "authors": [
+    "Yuhong Zhang",
+    "Anthony Lei Hu",
+    "Yuchen Xu",
+    "Zhaoyi Liu",
+    "Jane Li",
+    "Haoyu Luo",
+    "Lalith Kumar Sree Datta Sasubilli",
+    "Ying Wu",
+    "Gert Cauwenberghs",
+    "Tzyy-Ping Jung"
+  ],
+  "year": 2026,
+  "published": "2026-12-21",
+  "venue": "CHI",
+  "url": "https://arxiv.org/abs/2612.34119",
+  "pdf": "https://arxiv.org/pdf/2612.34119",
+  "doi": null,
+  "abstract": "Eye tracking on AI glasses requires personalized calibration, yet accuracy can degrade whenever the glass frame shifts relative to the face. We present GazeField, a calibration method for AI glasses that adapts single-target, head-moving calibration to a phone: the phone's face tracking, rather than a scene camera, supplies the head-pose labels that turn simple head motion into dense, user-specific calibration data. While fixating on a single target displayed on a phone, the user slowly turns and tilts the head. The resulting synchronized pupil and head-pose trajectories construct a personalized mapping from pupil position to gaze direction. When the frame later shifts, a brief nod-and-shake motion estimates a translation of this mapping, restoring alignment without repeating multi-target calibration. In a study with 20 participants, GazeField achieved $2.83^\\circ$ mean fixation error, phone-guided personalization reached $2.26^\\circ$, and realignment reduced disturbance-induced error while maintaining approximately 95% valid samples. These findings establish a practical foundation for rapid, in-session personalization and maintenance of wearable gaze tracking."
+}

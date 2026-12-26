@@ -15,3 +15,7 @@
 ## [2026-12-25] 電子報 | 自動核准削弱監督，多工代理改變協作
 
 ## [2026-12-26] 收錄 | asEars: Designing and Evaluating the User Experience of Wearable Assistive Devices for Single-Sided Deafness（依據全文，2 個概念，串接 0 篇）
+
+## [2026-12-27] 收錄 | GazeField: Fast In-Session Eye-Tracking Realignment for AI Glasses via Natural Head Motion and a Personalized Gaze Template（依據全文，3 個概念，串接 1 篇）
+
+## [2026-12-27] 健檢 | 失效連結 0、孤立概念 0
