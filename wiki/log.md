@@ -19,3 +19,5 @@
 ## [2026-12-27] 收錄 | GazeField: Fast In-Session Eye-Tracking Realignment for AI Glasses via Natural Head Motion and a Personalized Gaze Template（依據全文，3 個概念，串接 1 篇）
 
 ## [2026-12-27] 健檢 | 失效連結 0、孤立概念 0
+
+## [2026-12-28] 電子報 | 無感測器雙邊力回饋與觸覺音訊

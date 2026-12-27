@@ -17,6 +17,7 @@
 
 ## 論文
 
+- 2026-12-28 [[papers/2026-12-28-gazenoter-co-piloted-ar-note-taking-via-gaze-selec|GazeNoter: Co-Piloted AR Note-Taking via Gaze Selection of LLM Suggestions to Match Users' Intentions]]：（還沒有導讀）
 - 2026-12-27 [[papers/2026-12-27-gazefield-fast-in-session-eye-tracking-realignment|GazeField: Fast In-Session Eye-Tracking Realignment for AI Glasses via Natural Head Motion and a Personalized Gaze Template]]：提出結合手機臉部追蹤的單點注視頭部旋轉校準法與點頭搖頭快速復原技術，在 20 人實驗中使平均視線誤差降至 2.26 度，並於鏡架滑移後以 5 到 10 秒動作復原精度。
 - 2026-12-26 [[papers/2026-12-26-asears-designing-and-evaluating-the-user-experienc|asEars: Designing and Evaluating the User Experience of Wearable Assistive Devices for Single-Sided Deafness]]：提出結合眼鏡與耳廓骨傳導的單側聽損輔助裝置 asEars，四週縱向對照研究證實其在有效性與旁觀者社會接受度上顯著優於傳統 CROS 助聽器，並揭示接受與拒絕者在不同體驗階段的動態軌跡。
 - 2026-12-25 [[papers/2026-12-25-art-or-artifice-large-language-models-and-the-fals|Art or Artifice? Large Language Models and the False Promise of Creativity]]：提出改編自托倫斯測驗的托倫斯創意寫作測驗（TTCW），包含 14 項二元指標。專家評估顯示模型生成故事通過率僅為專業作家的十分之一到三分之一，且模型無法準確評估創意寫作。
@@ -26,5 +27,6 @@
 
 ## 電子報
 
+- 2026-12-28 無感測器雙邊力回饋與觸覺音訊（`wiki/news/2026-12-28.json`）
 - 2026-12-25 自動核准削弱監督，多工代理改變協作（`wiki/news/2026-12-25.json`）
 - 2026-12-20 答錯過半，觀眾仍想繼續問（`wiki/news/2026-12-20.json`）
