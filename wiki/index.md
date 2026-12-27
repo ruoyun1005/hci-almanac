@@ -11,13 +11,13 @@
 - [[concepts/human-ai-guidelines|人與 AI 互動準則]]：針對輸出不確定、行為會改變的系統所提出的設計原則。
 - [[concepts/in-session-calibration|工作階段內校準]]：在互動系統運作期間以低中斷或隱蔽方式快速復原感測器精確度的校準機制。
 - [[concepts/llm-evaluation|大型語言模型評估]]：檢驗大型語言模型在特定任務中的能力表現與評估可靠度的方法與框架。
-- [[concepts/mixed-reality-assistance|混合實境輔助]]：透過頭戴式或穿戴式顯示器將情境感知資訊疊加於使用者視野中的即時輔助機制。
-- [[concepts/proactive-agents|主動式 AI 代理人]]：不待使用者要求，自行判斷時機並提供協助的 AI 系統。
-- [[concepts/wearable-assistive-devices|穿戴式輔助裝置]]：配戴於人體表面以提供環境感知、資訊補償與互動支援的智慧輔助硬體系統。
+- [[concepts/mixed-reality-assistance|混合實境輔助]]：以頭戴裝置或智慧眼鏡將情境感知資訊置入視野，讓人在不脫離實體任務或人際互動的情況下即時取得指引。
+- [[concepts/proactive-agents|主動式 AI 代理人]]：主動感測情境並決定介入時機與形式的智慧系統，在自主生成與人類意圖控制之間尋求平衡。
+- [[concepts/wearable-assistive-devices|穿戴式輔助裝置]]：配戴於人體表面的智慧輔助系統，結合感測、致動與演算法為日常活動提供非侵入式的補償與支援。
 
 ## 論文
 
-- 2026-12-28 [[papers/2026-12-28-gazenoter-co-piloted-ar-note-taking-via-gaze-selec|GazeNoter: Co-Piloted AR Note-Taking via Gaze Selection of LLM Suggestions to Match Users' Intentions]]：（還沒有導讀）
+- 2026-12-28 [[papers/2026-12-28-gazenoter-co-piloted-ar-note-taking-via-gaze-selec|GazeNoter: Co-Piloted AR Note-Taking via Gaze Selection of LLM Suggestions to Match Users' Intentions]]：提出結合 AR 視線選擇與智慧戒指確認的共航筆記系統 GazeNoter，支援情境內與情境外筆記生成。兩項使用者研究證實其在靜態演講與動態走動會議中顯著降低分心與認知負荷，產出更契合意圖的筆記。
 - 2026-12-27 [[papers/2026-12-27-gazefield-fast-in-session-eye-tracking-realignment|GazeField: Fast In-Session Eye-Tracking Realignment for AI Glasses via Natural Head Motion and a Personalized Gaze Template]]：提出結合手機臉部追蹤的單點注視頭部旋轉校準法與點頭搖頭快速復原技術，在 20 人實驗中使平均視線誤差降至 2.26 度，並於鏡架滑移後以 5 到 10 秒動作復原精度。
 - 2026-12-26 [[papers/2026-12-26-asears-designing-and-evaluating-the-user-experienc|asEars: Designing and Evaluating the User Experience of Wearable Assistive Devices for Single-Sided Deafness]]：提出結合眼鏡與耳廓骨傳導的單側聽損輔助裝置 asEars，四週縱向對照研究證實其在有效性與旁觀者社會接受度上顯著優於傳統 CROS 助聽器，並揭示接受與拒絕者在不同體驗階段的動態軌跡。
 - 2026-12-25 [[papers/2026-12-25-art-or-artifice-large-language-models-and-the-fals|Art or Artifice? Large Language Models and the False Promise of Creativity]]：提出改編自托倫斯測驗的托倫斯創意寫作測驗（TTCW），包含 14 項二元指標。專家評估顯示模型生成故事通過率僅為專業作家的十分之一到三分之一，且模型無法準確評估創意寫作。

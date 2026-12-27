@@ -21,3 +21,5 @@
 ## [2026-12-27] 健檢 | 失效連結 0、孤立概念 0
 
 ## [2026-12-28] 電子報 | 無感測器雙邊力回饋與觸覺音訊
+
+## [2026-12-28] 收錄 | GazeNoter: Co-Piloted AR Note-Taking via Gaze Selection of LLM Suggestions to Match Users' Intentions（依據全文，3 個概念，串接 2 篇）
