@@ -23,3 +23,5 @@
 ## [2026-12-28] 電子報 | 無感測器雙邊力回饋與觸覺音訊
 
 ## [2026-12-28] 收錄 | GazeNoter: Co-Piloted AR Note-Taking via Gaze Selection of LLM Suggestions to Match Users' Intentions（依據全文，3 個概念，串接 2 篇）
+
+## [2026-12-29] 收錄 | IntenBot: Flexible and Imprecise Multimodal Input for LLMs to Understand User Intentions for Casual and Human-Like HRI（依據全文，3 個概念，串接 2 篇）
