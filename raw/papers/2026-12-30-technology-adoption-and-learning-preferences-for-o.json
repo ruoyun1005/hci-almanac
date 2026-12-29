@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-30",
+  "kind": "classic",
+  "topic": "accessibility",
+  "title": "Technology Adoption and Learning Preferences for Older Adults:: Evolving Perceptions, Ongoing Challenges, and Emerging Design Opportunities",
+  "authors": [
+    "Carolyn Pang",
+    "Zhiqin Collin Wang",
+    "J. Mcgrenere",
+    "R. Leung",
+    "Jiamin Dai",
+    "K. Moffatt"
+  ],
+  "year": 2021,
+  "published": null,
+  "venue": "CHI",
+  "url": "https://doi.org/10.1145/3411764.3445702",
+  "pdf": "https://mcgill.scholaris.ca/bitstreams/fa59e6f6-2b02-4ab7-9e46-28f9fcaafba2/download",
+  "doi": "10.1145/3411764.3445702",
+  "abstract": "Technology adoption among older adults has increased significantly in recent years. Yet, as new technologies proliferate and the demographics of aging shift, continued attention to older adults’ adoption priorities and learning preferences is required. Through semi-structured interviews, we examine the factors adults 65+ prioritize in choosing new technologies, the challenges they encounter in learning to use them, and the human and material resources they employ to support these efforts. Using a video prototype as a design probe, we present scenarios to explore older adults’ perceptions of adoption and learning new technologies within the lens of health management support, a relevant and beneficial context for older adults. Our results reveal that participants appreciated self-paced learning, remote support, and flexible learning methods, and were less reliant on instruction manuals than in the past. This work provides insight into older adults’ evolving challenges, learning needs, and design opportunities for next generation learning support.",
+  "citations": 131
+}

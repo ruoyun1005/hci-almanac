@@ -5,7 +5,7 @@
 ## 概念
 
 - [[concepts/agent-memory|代理人記憶]]：代理人儲存、評分與檢索過往經驗的機制。
-- [[concepts/assistive-technology-acceptance|輔助科技接受度]]：探討身心障礙者或特殊需求族群在心理感受、社會互動與實體情境中，採納或放棄輔助科技的歷程與決定因素。
+- [[concepts/assistive-technology-acceptance|輔助科技接受度]]：輔助科技接受度指特定限制族群採納或棄用科技的心理與行為歷程，受臨床效益、自我污名、裝置外觀及初始設定門檻等多重因素影響。
 - [[concepts/believable-agents|可信代理人]]：行為在觀察者眼中合理且前後一致的虛擬角色。
 - [[concepts/creativity-support-tools|創意支援工具]]：協助人類進行發想、寫作、設計等創造性活動的互動系統與介面架構。
 - [[concepts/human-ai-guidelines|人與 AI 互動準則]]：針對輸出不確定、行為會改變的系統所提出的設計原則。
@@ -13,11 +13,13 @@
 - [[concepts/llm-evaluation|大型語言模型評估]]：檢驗大型語言模型在特定任務中的能力表現與評估可靠度的方法與框架。
 - [[concepts/mixed-reality-assistance|混合實境輔助]]：透過頭戴裝置或智慧眼鏡將情境感知資訊與多模態互動整合於使用者視野，支援日常活動而不中斷實體工作。
 - [[concepts/multimodal-disambiguation|多模態消歧義]]：結合語意推理與幾何空間訊號，解析使用者不精確、不完整或時序不一致的日常多模態輸入意圖。
+- [[concepts/older-adult-technology-learning|高齡者科技學習與支援]]：高齡者科技學習與支援探討高齡族群獲取數位技能的策略偏好，以及跨世代協同支援與自適應輔助資源的設計原則。
 - [[concepts/proactive-agents|主動式 AI 代理人]]：主動感測情境並決定介入時機與形式的智慧系統，在自主生成與人類意圖控制之間尋求平衡。
 - [[concepts/wearable-assistive-devices|穿戴式輔助裝置]]：配戴於人體的非侵入性智慧硬體，透過感測與致動技術提供即時環境資訊補償與低負荷互動支援。
 
 ## 論文
 
+- 2026-12-30 [[papers/2026-12-30-technology-adoption-and-learning-preferences-for-o|Technology Adoption and Learning Preferences for Older Adults:: Evolving Perceptions, Ongoing Challenges, and Emerging Design Opportunities]]：本研究揭示高齡者已轉向自主摸索與網路搜尋等自主學習模式，且說明了穿戴式健康監測裝置在初始設定與螢幕尺寸上的接受門檻，為新一代跨世代遠端學習支援系統建立設計基礎。
 - 2026-12-29 [[papers/2026-12-29-intenbot-flexible-and-imprecise-multimodal-input-f|IntenBot: Flexible and Imprecise Multimodal Input for LLMs to Understand User Intentions for Casual and Human-Like HRI]]：提出結合 XR 頭戴裝置與 LLM 消歧義的多模態人機互動系統 IntenBot，找出注視（14 度）與指點（11 度）最佳容許角度，實證自由多模態互動在心智負荷與效率上顯著優於純語音基準。
 - 2026-12-28 [[papers/2026-12-28-gazenoter-co-piloted-ar-note-taking-via-gaze-selec|GazeNoter: Co-Piloted AR Note-Taking via Gaze Selection of LLM Suggestions to Match Users' Intentions]]：提出結合 AR 視線選擇與智慧戒指確認的共航筆記系統 GazeNoter，支援情境內與情境外筆記生成。兩項使用者研究證實其在靜態演講與動態走動會議中顯著降低分心與認知負荷，產出更契合意圖的筆記。
 - 2026-12-27 [[papers/2026-12-27-gazefield-fast-in-session-eye-tracking-realignment|GazeField: Fast In-Session Eye-Tracking Realignment for AI Glasses via Natural Head Motion and a Personalized Gaze Template]]：提出結合手機臉部追蹤的單點注視頭部旋轉校準法與點頭搖頭快速復原技術，在 20 人實驗中使平均視線誤差降至 2.26 度，並於鏡架滑移後以 5 到 10 秒動作復原精度。
