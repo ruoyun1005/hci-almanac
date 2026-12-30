@@ -1,0 +1,41 @@
+{
+ "words": [
+  {
+   "en": "impact feedback",
+   "zh": "撞擊回饋"
+  },
+  {
+   "en": "pressing force",
+   "zh": "按壓力"
+  },
+  {
+   "en": "omnidirectional",
+   "zh": "全方向的"
+  },
+  {
+   "en": "alignment",
+   "zh": "對齊"
+  },
+  {
+   "en": "transition",
+   "zh": "過渡轉換"
+  },
+  {
+   "en": "handheld controller",
+   "zh": "手持控制器"
+  },
+  {
+   "en": "immersion",
+   "zh": "沉浸體驗"
+  }
+ ],
+ "sections": {
+  "摘要": "Virtual reality often uses instant and brief impact feedback. In scenarios like sword clashes or blocking falling stones with a shield, an impact is often followed by a smaller but longer lasting force. This type of hit-and-hold impact feedback was rarely studied in full before. This study presents a handheld controller called XTick. It integrates impact force and pressing force to render omnidirectional instant impact and sustained hold feedback around the controller. The research team explored the magnitude alignment between the two forces through a feedback integration experiment. They also analyzed the transition from the initial impact to the sustained force through an impact extension experiment. Finally, a virtual reality experiment confirmed that it can significantly improve user immersion.",
+  "研究背景與問題": "Existing virtual reality force feedback technologies mostly focus on short instant impacts. In many physical interaction scenarios, contact between objects often includes an initial peak impact and a sustained contact force that follows. Handheld devices still lack effective integrated designs and hardware architectures to render omnidirectional sustained impact feedback that matches virtual orientations and directions.",
+  "研究方法": "The research team developed a handheld controller called XTick. The abstract does not specify the details of the actuation mechanism. The study includes three parts. First, they conducted a feedback integration study to explore magnitude alignment rules between impact force and pressing force. Second, they conducted an impact extension study to analyze transition parameters from the initial impact to the sustained force state. Finally, they conducted a virtual reality user study to evaluate the system experience. The abstract does not specify the number of participants or the specific experimental conditions.",
+  "研究結果": "The study established force magnitude alignment rules and dynamic transition design guidelines for integrating impact force and pressing force. Results from the virtual reality study show that integrated feedback effectively enhances the virtual reality interaction experience and supports multiple application scenarios. The abstract does not specify concrete experimental data or significance test values.",
+  "討論與限制": "The authors suggest that combining omnidirectional pressing force with impact force breaks the limit of short feedback duration in traditional impacts. It can realistically recreate complex mechanics such as sword parrying. The abstract does not specify the device weight, response latency, actuation stroke limits, or participant fatigue levels.",
+  "對設計實務的意涵": "This technology can be applied to interaction design in virtual reality games, such as melee combat, shield defense, or carrying heavy objects. Designers can follow the force alignment and transition guidelines from this study. They can adjust physical parameters during virtual object collisions and pushing phases. This allows them to simulate realistic sustained collisions with a less complex controller structure.",
+  "與先前論文的串接": "Among the papers collected so far, none have a substantial connection to this paper."
+ }
+}

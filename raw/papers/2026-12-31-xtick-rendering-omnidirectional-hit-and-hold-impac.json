@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-31",
+  "kind": "new",
+  "topic": "xr-haptics",
+  "list_id": "DOI:10.1145/3830398.3830526",
+  "title": "XTick: Rendering Omnidirectional Hit-and-Hold Impact Feedback All Round a Controller by Integrating Impact and Pressing Force",
+  "authors": [
+    "Wei-Hsun Huang",
+    "Hsin-Ruey Tsai",
+    "Po-Ying Hsu",
+    "B. Chen"
+  ],
+  "year": 2026,
+  "published": null,
+  "venue": "UIST",
+  "url": "https://doi.org/10.1145/3830398.3830526",
+  "pdf": "https://doi.org/10.1145/3830398.3830526",
+  "doi": "10.1145/3830398.3830526",
+  "abstract": "Impact feedback, with a sharp force increase and short duration, is common in VR. However, in some scenarios, force feedback consists of an impact force peak followed by sustained force with a smaller magnitude, extending the overall force application duration of such hit-and-hold impact force feedback, e.g., when swords press against each other, or when a shield resists propelled projectiles or falling rocks, which is critical but less discussed. Moreover, rendering impact at the position and direction corresponding to VR scenarios is also crucial. We propose a controller, XTick, to render omnidirectional short-duration instant impact and long-duration hit-and-hold impact feedback all round the controller by integrating impact and pressing force. It enables omnidirectional pressing force and integrates it with impact at various positions and directions to render impact in any duration. To achieve seamless integration, this work investigated two critical factors: force magnitude alignment between impact and pressing force in a feedback integration study, and the transition between initial impact and sustained force states in an impact extension study. Based on the results and guidelines, a VR study was conducted to verify that the integrated feedback from XTick enhances VR experiences and show some applications.",
+  "citations": 0
+}
