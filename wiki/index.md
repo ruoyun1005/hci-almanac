@@ -8,8 +8,8 @@
 - [[concepts/assistive-technology-acceptance|輔助科技接受度]]：輔助科技接受度指特定限制族群採納或棄用科技的心理與行為歷程，受臨床效益、自我污名、裝置外觀及初始設定門檻等多重因素影響。
 - [[concepts/believable-agents|可信代理人]]：行為在觀察者眼中合理且前後一致的虛擬角色。
 - [[concepts/creativity-support-tools|創意支援工具]]：協助人類進行發想、寫作、設計等創造性活動的互動系統與介面架構。
-- [[concepts/force-feedback|力回饋]]：向使用者的肌肉或關節施加外在阻力或衝擊力以呈現物理受力感的回饋技術。
-- [[concepts/haptic-feedback|觸覺回饋]]：透過機械力、振動或形變等物理刺激向人體呈現觸覺與本體感覺的互動技術。
+- [[concepts/force-feedback|力回饋]]：透過致動機構阻擋或引導肢體運動以呈現物體重量、硬度與實體幾何形狀的動力學技術。
+- [[concepts/haptic-feedback|觸覺回饋]]：透過機械力、振動或形變模擬真實接觸感，以增強虛擬與混合實境沉浸感與形狀感知的技術。
 - [[concepts/human-ai-guidelines|人與 AI 互動準則]]：針對輸出不確定、行為會改變的系統所提出的設計原則。
 - [[concepts/in-session-calibration|工作階段內校準]]：在互動系統運作期間以低中斷或隱蔽方式快速復原感測器精確度的校準機制。
 - [[concepts/llm-evaluation|大型語言模型評估]]：檢驗大型語言模型在特定任務中的能力表現與評估可靠度的方法與框架。
@@ -21,6 +21,7 @@
 
 ## 論文
 
+- 2027-01-01 [[papers/2027-01-01-fingerx-rendering-haptic-shapes-of-virtual-objects|FingerX: Rendering Haptic Shapes of Virtual Objects Augmented by Real Objects using Extendable and Withdrawable Supports on Fingers]]：提出穿戴式觸覺裝置 FingerX，透過四指獨立伸縮支撐結構呈現虛擬形狀，在視覺回饋下達到 76.59% 形狀辨識率，並顯著提升虛擬實境真實感。
 - 2026-12-31 [[papers/2026-12-31-xtick-rendering-omnidirectional-hit-and-hold-impac|XTick: Rendering Omnidirectional Hit-and-Hold Impact Feedback All Round a Controller by Integrating Impact and Pressing Force]]：提出結合衝擊力與按壓力的控制器 XTick，探討力量量值對齊與過渡機制，實現在虛擬實境中呈現全方向且任意持續時間的打擊並維持回饋。
 - 2026-12-30 [[papers/2026-12-30-technology-adoption-and-learning-preferences-for-o|Technology Adoption and Learning Preferences for Older Adults:: Evolving Perceptions, Ongoing Challenges, and Emerging Design Opportunities]]：本研究揭示高齡者已轉向自主摸索與網路搜尋等自主學習模式，且說明了穿戴式健康監測裝置在初始設定與螢幕尺寸上的接受門檻，為新一代跨世代遠端學習支援系統建立設計基礎。
 - 2026-12-29 [[papers/2026-12-29-intenbot-flexible-and-imprecise-multimodal-input-f|IntenBot: Flexible and Imprecise Multimodal Input for LLMs to Understand User Intentions for Casual and Human-Like HRI]]：提出結合 XR 頭戴裝置與 LLM 消歧義的多模態人機互動系統 IntenBot，找出注視（14 度）與指點（11 度）最佳容許角度，實證自由多模態互動在心智負荷與效率上顯著優於純語音基準。

@@ -29,3 +29,5 @@
 ## [2026-12-30] 收錄 | Technology Adoption and Learning Preferences for Older Adults:: Evolving Perceptions, Ongoing Challenges, and Emerging Design Opportunities（依據全文，2 個概念，串接 1 篇）
 
 ## [2026-12-31] 收錄 | XTick: Rendering Omnidirectional Hit-and-Hold Impact Feedback All Round a Controller by Integrating Impact and Pressing Force（依據摘要，2 個概念，串接 0 篇）
+
+## [2027-01-01] 收錄 | FingerX: Rendering Haptic Shapes of Virtual Objects Augmented by Real Objects using Extendable and Withdrawable Supports on Fingers（依據摘要，2 個概念，串接 1 篇）

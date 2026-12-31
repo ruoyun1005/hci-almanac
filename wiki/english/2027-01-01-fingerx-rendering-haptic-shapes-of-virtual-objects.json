@@ -1,0 +1,46 @@
+{
+ "words": [
+  {
+   "en": "extendable",
+   "zh": "可伸長的"
+  },
+  {
+   "en": "withdrawable",
+   "zh": "可收納的、可退避的"
+  },
+  {
+   "en": "support",
+   "zh": "支撐機構"
+  },
+  {
+   "en": "augmentation",
+   "zh": "擴增"
+  },
+  {
+   "en": "realism",
+   "zh": "真實感"
+  },
+  {
+   "en": "vibrotactile",
+   "zh": "震動觸覺的"
+  },
+  {
+   "en": "recognition rate",
+   "zh": "辨識率"
+  },
+  {
+   "en": "actuation delay",
+   "zh": "致動延遲"
+  }
+ ],
+ "sections": {
+  "摘要": "This study presents FingerX, a wearable device. The device installs extendable and withdrawable support mechanisms on four fingers, excluding the little finger. When touching real objects, the mechanisms withdraw to the back of the fingers. When rendering virtual shapes, they extend to provide support. With the help of visual feedback, the average shape recognition rate is 76.59%. Experiments confirm that its realism is significantly better than conventional vibrotactile feedback.",
+  "研究背景與問題": "Virtual and augmented reality increasingly emphasize interactions where virtual and real objects coexist. Most existing haptic shape devices only support virtual objects. Users must remove the devices when touching real objects. They cannot perceive real and virtual surfaces at the same time.",
+  "研究方法": "FingerX places independent extenders and rotating rings on four fingers except the little finger. The extenders lengthen to provide geometric support between fingertips, palms, or real objects. The rotating rings withdraw the structure to the back of the fingers when touching real objects. The study tests three scenarios: real surface augmentation, held real object augmentation, and pure virtual grasping. It also conducts shape recognition and virtual reality experiments. The abstract does not state the sample size and specific conditions.",
+  "研究結果": "In the shape recognition experiment, the average shape recognition rate for the three scenarios with visual feedback is 76.59%. The virtual reality experiment shows that FingerX significantly improves virtual reality realism compared to existing vibrotactile methods. The abstract does not state the recognition rates for individual scenarios or statistical test data.",
+  "討論與限制": "The authors suggest that this device allows users to interact with virtual and real objects simultaneously without taking off the equipment. Note: The abstract does not state device weight, actuation delay, or continuous shape resolution. The effect of real prop surface shapes on interference with the withdrawal mechanism also remains to be tested.",
+  "對設計實務的意涵": "When designing virtual-real blended interaction systems, designers can use withdrawable mechanical support structures. This avoids wearable hardware blocking the touch of real objects. This design suits mixed reality operations that combine real props and virtual shape morphing experiences.",
+  "與先前論文的串接": "**Complementary** [[papers/2026-12-31-xtick-rendering-omnidirectional-hit-and-hold-impac]]\nThe two papers address different physical dimensions of haptic feedback in virtual reality. XTick focuses on omnidirectional force feedback on a handheld controller. It explores the transition between the impact force at the moment of object collision and the subsequent sustained pressing force. FingerX focuses on rendering geometric shapes on fingertips and hands. It uses extendable support mechanisms on four fingers to let users perceive augmented virtual shapes when touching real objects. Reading both shows the complete spectrum of virtual contact feedback. Combining geometric shape support and dynamic collision force is a complementary direction for building future mixed reality props that have both geometric contours and real collision resistance.",
+  "研究發想": "### Defense Feedback for Mixed Reality Props Combining Geometric Extendable Support and Sustained Impact Force\n- **Question**: When holding real mixed reality props for dynamic defense, does providing withdrawable virtual shape support and impact-holding force together yield higher defense realism and shape recognition than shape-only or force-only feedback?\n- **Approach**: Combine the finger extendable-withdrawable structure of FingerX with the hit-and-hold force feedback mechanism of XTick on a handheld prop. Design a within-subjects experiment to compare four conditions: pure vibration feedback, pure shape support, pure impact pressing force, and shape support plus impact pressing force. Participants hold a real shield or stick to block virtual projectiles with specific geometries. Measure virtual shape recognition accuracy, subjective realism questionnaire scores, and muscle force stability.\n- **To be clarified**: When finger-worn extendable mechanisms endure XTick-type instantaneous impact forces, structural strength and stability may be insufficient. This may easily cause mechanical deformation or position shifts, which can interfere with shape perception.\n- **Basis**: [[papers/2026-12-31-xtick-rendering-omnidirectional-hit-and-hold-impac]], [[papers/2027-01-01-fingerx-rendering-haptic-shapes-of-virtual-objects]]"
+ }
+}
