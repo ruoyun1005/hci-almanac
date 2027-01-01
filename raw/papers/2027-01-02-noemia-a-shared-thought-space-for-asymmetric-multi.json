@@ -1,0 +1,16 @@
+{
+  "date": "2027-01-02",
+  "kind": "new",
+  "topic": "accessibility",
+  "title": "Noemia: A Shared Thought Space for Asymmetric Multimodal Grounding in Human--AI Voice Dialogue",
+  "authors": [
+    "Jun Rekimoto"
+  ],
+  "year": 2026,
+  "published": "2026-12-31",
+  "venue": "CHI",
+  "url": "https://arxiv.org/abs/2612.49550",
+  "pdf": "https://arxiv.org/pdf/2612.49550",
+  "doi": "10.1145/3856830.3876467",
+  "abstract": "As AI interfaces shift from text to spoken conversation, they often give both parties the same single channel of alternating voices. We argue that this underuses machines' strengths. We propose asymmetric multimodal grounding: humans speak and point, while the AI combines speech with a persistent, shared discussion map. Noemia renders concepts, key points, and retrieved references, with visual updates paced to what users have heard. The user's cursor grounds ``this paper,'' while the AI highlights its referents. In a within-subjects study (N=18) comparing the integrated system with a voice-and-transcript baseline, participants reported a significantly better perceived grasp of discussion structure, easier return to earlier points, easier deictic referencing, and better access to related information, but also significantly more distraction and information overload; perceived attentional alignment did not differ significantly. The attentional cost of a display that the AI keeps reorganizing emerges as a central design challenge for AI-maintained shared surfaces. (Project page: https://lab.rekimoto.org/projects/noemia)"
+}
